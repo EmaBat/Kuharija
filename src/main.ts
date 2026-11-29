@@ -163,6 +163,28 @@ lonec.addComponent(new Collider( //dodane meje za kocko, cez te LOKALNE meje koc
     vec3.fromValues(1, 1, 1)
 ));
 
+//=========KNJIGA RECEPTOV==============
+const kockaRecepta = new Entity();
+kockaRecepta.name = "KockaRecepta";
+
+const receptTransform = new Transform(TransformType.Free);
+receptTransform.location = vec3.fromValues(4, 0.5, -1);
+receptTransform.scale = vec3.fromValues(0.5, 0.5, 0.5);
+kockaRecepta.addComponent(receptTransform);
+
+const modelKocke = lonec.getComponent(Mesh);
+if (!modelKocke) {
+    throw new Error("Lonec nima komponente Mesh.");
+}
+kockaRecepta.addComponent(modelKocke);
+
+kockaRecepta.addComponent(new Collider(
+    vec3.fromValues(-1, -1, -1),
+    vec3.fromValues(1, 1, 1),
+));
+
+scene.addEntity(kockaRecepta);
+
 // =========== OMARA =========== //
 //dodamo omaro
 const omaraEntity = new Entity();
@@ -356,7 +378,8 @@ resize();
 enum GameMode {
     NORMAL,
     INTERACTION_OMARA,
-    INTERACTION_LONEC
+    INTERACTION_LONEC,
+    INTERACTION_RECEPT,
 }
 
 let gameMode = GameMode.NORMAL;
@@ -615,6 +638,26 @@ const recept = [
      "kocka1", "kocka2", "krogla3",
      "krogla4", "piramida2", "piramida3"
 ];
+//za prikaz recepta v knjigi receptov
+const prikazRecepta = document.createElement("div");
+prikazRecepta.className = "sporocilo";
+prikazRecepta.style.top = "50%";
+prikazRecepta.style.display = "none";
+
+const naslovRecepta = document.createElement("div");
+naslovRecepta.textContent = "Recept";
+
+const seznamRecepta = document.createElement("ol");
+seznamRecepta.style.textAlign = "left";
+
+for (const sestavina of recept) {
+    const vrstica = document.createElement("li");
+    vrstica.textContent = sestavina;
+    seznamRecepta.appendChild(vrstica);
+}
+
+prikazRecepta.append(naslovRecepta, seznamRecepta);
+document.body.appendChild(prikazRecepta);
 
 let score = recept.length;
 
@@ -679,9 +722,16 @@ function update(timestamp: number) {
         const dx_lonec = playerPosition[0] - lonecPosition[0];
         const dz_lonec = playerPosition[2] - lonecPosition[2];
         const distance_lonec = Math.sqrt(dx_lonec * dx_lonec + dz_lonec * dz_lonec);
+        const razdaljaDoRecepta = Math.hypot(playerPosition[0] - receptTransform.location[0],playerPosition[2] - receptTransform.location[2],);
     
         if(gameMode === GameMode.NORMAL){
-            if(distance < 1.5){ //men se zdi 1.5 kr okej
+            if (razdaljaDoRecepta < 1.5) {
+                gameMode = GameMode.INTERACTION_RECEPT;
+                prikazRecepta.style.display = "block";
+            } 
+            else if (distance < 1.5) {
+
+             //men se zdi 1.5 kr okej
                 gameMode = GameMode.INTERACTION_OMARA;
                 if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
                 omaraSpotLight.enabled = true;
@@ -705,6 +755,7 @@ function update(timestamp: number) {
                 console.log("predalec od kocke!");
             }
         }else{
+            prikazRecepta.style.display = "none";
             gameMode = GameMode.NORMAL;
             if(playerMesh){playerMesh.visible=true;} //playerja naj SE vidi, if je samo zato ker je lahko playerMesh==NULL
             omaraSpotLight.enabled = false;
