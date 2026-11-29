@@ -341,7 +341,6 @@ function resize() {
 window.addEventListener('resize', (_) => resize());
 resize();
 
-
 // ------ Game states ------ //
 enum GameMode {
     NORMAL,
@@ -350,6 +349,66 @@ enum GameMode {
 }
 
 let gameMode = GameMode.NORMAL;
+
+// ======== KONEC IGRE ======= //
+let konecIgre = false;
+
+// v score dodaj se score za cas
+function preveriKonecIgre(){
+    if(!konecIgre && sestavineVLoncu.length === recept.length && sestavine.length === 0){
+        konecIgre = true;
+
+        const ocenaNatancnosti = (score / recept.length) * 100;
+
+        console.log("Konec igre!");
+        console.log("Natancnost:", ocenaNatancnosti);
+
+        //gumb za restart igre
+        gumbRestart.style.display = "block"; 
+    }
+}
+
+function restartIgre(){
+    sestavineVLoncu.length = 0;
+    sestavine.length = 0;
+    stevecSestavin = 0;
+
+    score = recept.length;
+    konecIgre = false;
+    gameMode = GameMode.NORMAL;
+
+    if(playerMesh){playerMesh.visible = true;}
+    omaraSpotLight.enabled = false;
+
+    osveziInventar();
+
+    gumbRestart.style.display = "none";
+
+    lastTime = performance.now();
+    requestAnimationFrame(update);
+
+    console.log("Nova igra!");
+}
+
+//gumb (enak izgled kot tisto sporocilo nad omaro)
+const gumbRestart = document.createElement("button");
+gumbRestart.textContent = "Ponovi igro!";
+gumbRestart.className = "sporocilo";
+
+gumbRestart.style.position = "absolute";
+gumbRestart.style.top = "50%";
+gumbRestart.style.left = "50%";
+gumbRestart.style.transform = "translate(-50%, -50%)";
+gumbRestart.style.cursor = "pointer";
+gumbRestart.style.pointerEvents = "auto";
+gumbRestart.style.display = "none";
+
+document.body.appendChild(gumbRestart);
+
+//restart igre eventListener
+gumbRestart.addEventListener("click", () => {
+    restartIgre();
+});
 
 // ------ graficni element ----- //
 // MINI INVENTAR - vedno prikazan na dnu zaslona (zaenkrat sm naredila tkao da skoz vidimo prvih 5 dodanih elementou)
@@ -365,6 +424,48 @@ inventar.style.gap = "3px";
 inventar.style.border = "2px solid #777";
 document.body.appendChild(inventar);
 
+//funcija za premik el. v inventarju
+function dodajVLonec(i: number){
+    // i < sestavine.length ce sploh imamo sestavino na tistem polju!
+    if(!konecIgre && gameMode === GameMode.INTERACTION_LONEC && i < sestavine.length){
+        const pricakovanaSestavina = recept[sestavineVLoncu.length];
+        const dodanaSestavina = sestavine[i];
+
+        if(pricakovanaSestavina !== dodanaSestavina){
+            score--;
+        }
+
+        sestavineVLoncu.push(sestavine[i]);
+        sestavine.splice(i, 1);
+        stevecSestavin--;
+
+        console.log("Sestavine v loncu:", sestavineVLoncu);
+        console.log("Sestavine v inventarju:", sestavine);
+        console.log("Trenutni score:", score);
+
+        osveziInventar();
+        preveriKonecIgre();
+    }
+}
+
+//funcija za update inventarjeu ce brisemo sestavine
+function osveziInventar(){
+    izprazniMiniInventar();
+    izprazniVelikInventar();
+
+    // MINI INVENTAR
+    for(let i = 0; i < Math.min(sestavine.length, 5); i++){
+        const polje = inventar.children[i] as HTMLElement;
+        polje.textContent = sestavine[i];
+    }
+
+    // VELIK INVENTAR
+    for(let i = 0; i < Math.min(sestavine.length, 16); i++){
+        const polje = celotenInventar.children[i] as HTMLElement;
+        polje.textContent = sestavine[i];
+    }
+}
+
 // Ustvarimo 5 polj
 for(let i = 0; i < 5; i++){
     const polje = document.createElement("div");
@@ -375,6 +476,11 @@ for(let i = 0; i < 5; i++){
     polje.style.display = "flex";
     polje.style.alignItems = "center";
     polje.style.justifyContent = "center";
+    //prepoznavanje klika na inventar
+    polje.addEventListener("click", () => {
+        dodajVLonec(i);
+    });
+
     inventar.appendChild(polje);
 }
 
@@ -389,6 +495,7 @@ celotenInventar.style.padding = "20px";
 celotenInventar.style.border = "3px solid #777";
 celotenInventar.style.display = "none"; //na zacetku je skrit
 document.body.appendChild(celotenInventar);
+
 
 celotenInventar.style.gridTemplateColumns = "repeat(4, 90px)";
 celotenInventar.style.gridTemplateRows = "repeat(4, 70px)";
@@ -463,11 +570,21 @@ const omara = [
     ["krogla4", "piramida2", "piramida3"]
 ];
 
+const recept = [
+    "krogla1", "krogla2", "piramida1", 
+     "kocka1", "kocka2", "krogla3",
+     "krogla4", "piramida2", "piramida3"
+];
+
+let score = recept.length;
+
+
 const sestavine: string[] = [];
+const sestavineVLoncu: string[] = [];
 
 let lastTime = performance.now();
 function update(timestamp: number) {
-    if(!scene){return;}
+    if(!scene || konecIgre){return;}
 
 //dodano za premikanje (omejiš velik preskok po daljši prekinitvi izrisovanja)
     const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
@@ -667,7 +784,8 @@ function update(timestamp: number) {
                     
                     //ker imamo ix stolpca in vrstice tocno vemo katera sestavina je izbrana
                     const ime = omara[vrstica][stolpec];
-                    if(!sestavine.includes(ime)){
+                    //dodale sem se da iste sestavine ne more vec pobrati ce je ze v loncu!!
+                    if(!sestavine.includes(ime) && !sestavineVLoncu.includes(ime)){
                         sestavine.push(ime); //nocemo da se sestavine podvajajo
                         posodobiSeznam(ime);
                     } else {

@@ -278,9 +278,19 @@ lonec.addComponent(new Collider( //dodane meje za kocko, cez te LOKALNE meje koc
         INTERACTION_OMARA,
         INTERACTION_LONEC
     }
+- potem v main.ts nekje okrog vr. 500 preverjamo razdaljo do predmetou, tu je na isti nacin kot prej dodano merjenje razdalje od lonca. TRENUTNO je useeno na katero stran pristopi player ampak se mi ne zdi napacno... ce bo lonec na sredini prostora je efektivno useeno iz katere strani pride, ce bo lonec ob steni player ne bo moral priti iz "zadaj" do lonca tako da je okej in my opinion
+- kako zaznamo klik na predmet v inventarju? 
+    good news je da je vsak predalcek inventarja samostojni HTML element in brskalnik sam zazna na kateri element kliknemo. Vse kar rabimo prevrjati je torej ce je i mansi od sestavine.Length in pa dodati nou seznam v katerega bomo shranili dodane sestavine da bomo lahko pogledali vrstni red:
+    const sestavineVLoncu: string[] = [];
+    potem pa nam pride prau funcija v TypeScriptu splice(), ki odstrani element iz indeksa i in glede na stevilo el. ki jih ostanimo zamakne seznam. mi torej rabimo sestavine.splice(i, 1); -> odstrani el. na mestu i in za 1 mesto prestavi vse el. v seznamu
 
 # KAKO DELUJE SCORING (TRENUTNO BREZ SCORE ZA CAS)
+score = tockeCas+tockeSestavine
 
+tockeSestavine:
+vseh tock bo toliko kolikor sestavin zahteva izbrana jed.
+Na zacetku definirano pravilni vrstni red sestavin (trenutno je ta x11,x12,x13,...xnn). Za vsak predmet, ki ga player da v lonec in se ne sklada z istoleznim predmetom iz pravilnega vrstnega reda dobi -1tocko. 
+Da player lahko konca igro mora biti inventar prazen in v loncu toliko sestavin kot jih zeli imeti recept. Na koncu preslikam score na interval 0-100 in ga displayam
 
 # NAVODILA ZA UPORABO LUČI
 
