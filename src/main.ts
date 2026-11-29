@@ -10,7 +10,7 @@ import { Camera } from "./components/Camera.ts";
 import { computeSkins } from "./systems/SkinningSystem.ts";
 import { KeyframeAnimations } from "./components/KeyframeAnimation.ts";
 import { Transform, TransformType } from "./components/Transform.ts";
-//test za omaro
+//za omaro
 import { Mesh } from "./components/Mesh.ts";
 import { BasicMaterial, LitMaterial } from "./data/Material.ts";
 import { createTempTexture } from "./Utils.ts";
@@ -21,7 +21,7 @@ import { Input } from "./Input.ts";
 import { PlayerController } from "./components/PlayerController.ts";
 import { movePlayer } from "./systems/PlayerMovementSystem.ts";
 
-//dodano za kamero da sledi čarovcnici in lahko kroži okoli nje
+//dodano za kamero da sledi carovnici in lahko krozi okoli nje
 import {
     followPlayer,
     OrbitCameraController,
@@ -31,7 +31,7 @@ import {
 import { vec3, mat4, vec4, quat } from "gl-matrix";
 import { Collider } from "./components/Collider.ts";
 
-//dodano za luči
+//dodano za luci
 import { Light, LightType } from "./components/Light.ts"
 
 // ------ Create sample scene ------ //
@@ -47,12 +47,12 @@ if (!scene) {
     throw Error("Could not get GLTF scene!");
 }
 
-//============ LUČI ============//
+//============ LUCI ============//
 
 const blenderLight = scene.getEntityByName("PointLight")?.getComponent(Light);
 if (blenderLight) blenderLight.intensity = 1.0;   // ali 0 za test
 
-//ustvarimo novo luč tipa Directional (sonce)
+//ustvarimo novo luc tipa Directional (sonce)
 const sonce = new Entity();
 sonce.name = "Sonce";
 
@@ -96,7 +96,12 @@ if (!cameraEntity) {
     throw new Error("V sceni ni objekta Camera.");
 }
 
-//IGRALEC
+//IGRALEC:
+/*
+igralec je predstavljen kot: Okostje->Valj
+Okostje=player in dobi logiko za premikanje, pozicijo, rotacijo...
+Valj=playerMesk to je vidni model igralca (to zelimo skriti)
+*/
 const player = scene.getEntityByName("Okostje");
 
 if (!player) {
@@ -104,6 +109,7 @@ if (!player) {
 }
 
 player.addComponent(new PlayerController(3));
+const playerMesh = scene.getEntityByName("Valj");
 
 //======== Test point light =======//
 /*const point = new Entity();
@@ -142,12 +148,22 @@ spot.addComponent(spotLight);
 scene.addEntity(spot);
 console.log(scene.getEntitiesByComponent(Light));*/
 
-//ODSTRANIMO STARO KOCKO
-const cube = scene.getEntityByName("Cube");
-if(cube){
-    scene.removeEntity(cube);
-}
+// =========== LONEC =========== //
+const lonec = scene.getEntityByName("Cube");
+if(!lonec){throw new Error("V sceni ni objekta Cube.");}
 
+lonec.name = "Lonec";
+const lonecTransform = lonec.getComponent(Transform);
+if(!lonecTransform){throw new Error("Lonec nima komponente Transform.");}
+
+lonecTransform.location = vec3.fromValues(-8, 0, 5); // (1, 1, 1) je original, y koordinata nam pove smer gor-dol zato jo bom pustila na 0 da bo pult "nizji"
+
+lonec.addComponent(new Collider( //dodane meje za kocko, cez te LOKALNE meje kocke player ne more hoditi!
+    vec3.fromValues(-1, -1, -1),
+    vec3.fromValues(1, 1, 1)
+));
+
+// =========== OMARA =========== //
 //dodamo omaro
 const omaraEntity = new Entity();
 omaraEntity.name = "Omara";
@@ -192,6 +208,7 @@ omaraEntity.addComponent(new Collider(
     vec3.fromValues(0.75, 1.5, 0.2155)
 ));
 
+
 //========= SPOTLIGHT - OMARA =========//
 const omaraSpot = new Entity();
 omaraSpot.name = "OmaraSpot";
@@ -199,14 +216,14 @@ omaraSpot.name = "OmaraSpot";
 const omaraSpotTransform = new Transform(TransformType.Free);
 
 const pozicija = vec3.fromValues(0, 2.5, 1.5); //pred omaro
-// izračun usmeritve luči (v omaro)
+// izracun usmeritve luci (v omaro)
 const cilj = vec3.fromValues(0, 0.75, 0.2155); //sredina sprednje ploskve omare
 const m = mat4.targetTo(mat4.create(), pozicija, cilj, vec3.fromValues(0, 1, 0)); //out, oko, cilj, gor
 
 omaraSpotTransform.location = pozicija;
 omaraSpotTransform.rotation = mat4.getRotation(quat.create(), m);
 
-//določimo smer v katero luč sveti (rahlo navzdol in naprej)
+//dolocimo smer v katero luc sveti (rahlo navzdol in naprej)
 omaraSpot.addComponent(omaraSpotTransform);
 
 const omaraSpotLight = new Light(LightType.Spot);
@@ -281,7 +298,7 @@ if (!canvas) {
 }
 const input = new Input(canvas);
 
-//dodano da se kamera lahko premika okoli čarovnice
+//dodano da se kamera lahko premika okoli carovnice
 const orbitCamera = new OrbitCameraController(canvas);
 
 const renderState = new RenderState(gpuDevice, canvas);
@@ -328,7 +345,8 @@ resize();
 // ------ Game states ------ //
 enum GameMode {
     NORMAL,
-    INTERACTION
+    INTERACTION_OMARA,
+    INTERACTION_LONEC
 }
 
 let gameMode = GameMode.NORMAL;
@@ -418,10 +436,10 @@ function izprazniVelikInventar(){
     }
 }
 
-// SPOROČILO
+// SPOROCILO
 const sporocilo = document.createElement("div");
 sporocilo.className = "sporocilo";
-sporocilo.style.display = "none";   // na začetku skrito
+sporocilo.style.display = "none";   // na zacetku skrito
 document.body.appendChild(sporocilo);
 
 let sporociloTimer: number | undefined;
@@ -430,7 +448,7 @@ function prikaziSporocilo(besedilo: string, trajanje = 2000) {
     sporocilo.textContent = besedilo;
     sporocilo.style.display = "block";
 
-    clearTimeout(sporociloTimer);                 // če je prejšnje še vidno, začni odštevati znova
+    clearTimeout(sporociloTimer);  // ce je prejsnje se vidno, zacni odstevati znova
     sporociloTimer = setTimeout(() => {
         sporocilo.style.display = "none";
     }, trajanje);
@@ -438,7 +456,7 @@ function prikaziSporocilo(besedilo: string, trajanje = 2000) {
 
 // ------ Start game loop ------ //
 
-//definicija matrike predmetov v omari, trenutno 4x4:
+//definicija matrike predmetov v omari, trenutno 3x3:
 const omara = [
     ["krogla1", "krogla2", "piramida1"],
     ["kocka1", "kocka2", "krogla3"],
@@ -474,7 +492,7 @@ function update(timestamp: number) {
     }
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
-    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform){
+    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform){
     /*!!trenutno deluje ce se igralec pribliza "severne in juzne" strani kocke, to moramo se popraviti...odvisno od tega kaksna bo scena!!*/
         //dobimo lokacijo igralca in kocke in kamere
         const playerPosition = vec3.create();
@@ -482,27 +500,46 @@ function update(timestamp: number) {
 
         mat4.getTranslation(playerPosition, playerTransform.worldMatrix);
         mat4.getTranslation(cubePosition, cubeTransform.worldMatrix);
-    
+        
+        //evklidska razdalja med player in OMARA
         const dx = playerPosition[0] - cubePosition[0];
         const dz = playerPosition[2] - cubePosition[2];
         const distance = Math.sqrt(dx * dx + dz * dz);
+
+        //evklidska razdalja med player in LONEC
+        const lonecPosition = vec3.create();
+        mat4.getTranslation(lonecPosition, lonecTransform.worldMatrix);
+        const dx_lonec = playerPosition[0] - lonecPosition[0];
+        const dz_lonec = playerPosition[2] - lonecPosition[2];
+        const distance_lonec = Math.sqrt(dx_lonec * dx_lonec + dz_lonec * dz_lonec);
     
         if(gameMode === GameMode.NORMAL){
             if(distance < 1.5){ //men se zdi 1.5 kr okej
-                gameMode = GameMode.INTERACTION;
+                gameMode = GameMode.INTERACTION_OMARA;
+                if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
                 omaraSpotLight.enabled = true;
-                console.log("Vstop v INTERACTION!");
+                console.log("Vstop v INTERACTION_OMARA!");
                 cameraTransform.transformType = TransformType.LookAt; //"kamero zelimo usmeriti proti doloceni tocki"
                 //                                                  kamera:       gor/dol             blizu/dalec
                 // tukej je specificna gled ena omaro narejeno!
-                cameraTransform.location = vec3.fromValues(cubePosition[0], cubePosition[1] + 0.75, cubePosition[2]+5);//doloci kje se kamera nahaj
+                cameraTransform.location = vec3.fromValues(cubePosition[0], cubePosition[1] + 0.75, cubePosition[2]+5);//doloci kje se kamera nahaja
                 cameraTransform.target = vec3.fromValues(cubePosition[0], cubePosition[1] + 0.75, cubePosition[2]);
+                cameraTransform.up = vec3.fromValues(0, 1, 0);
+            }else if(distance_lonec < 2){ //ali pa ustopimo v pogled na lonec
+                gameMode = GameMode.INTERACTION_LONEC;
+                if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
+                console.log("Vstop v INTERACTION_LONEC!");
+                cameraTransform.transformType = TransformType.LookAt; //"kamero zelimo usmeriti proti doloceni tocki"
+                //                                                  kamera:       gor/dol             blizu/dalec
+                cameraTransform.location = vec3.fromValues(lonecPosition[0], lonecPosition[1] + 0.75, lonecPosition[2]+5);//doloci kje se kamera nahaja
+                cameraTransform.target = vec3.fromValues(lonecPosition[0], lonecPosition[1] + 0.75, lonecPosition[2]);
                 cameraTransform.up = vec3.fromValues(0, 1, 0);
             }else{
                 console.log("predalec od kocke!");
             }
         }else{
             gameMode = GameMode.NORMAL;
+            if(playerMesh){playerMesh.visible=true;} //playerja naj SE vidi, if je samo zato ker je lahko playerMesh==NULL
             omaraSpotLight.enabled = false;
             console.log("vrnitev v NORMAL!");
         }
@@ -512,7 +549,7 @@ function update(timestamp: number) {
     computeTransforms(scene);
 
     //local->world->view->clip->ndc
-    if(gameMode === GameMode.INTERACTION && input.justClicked() && camera && cameraTransform && cubeTransform){
+    if(gameMode === GameMode.INTERACTION_OMARA && input.justClicked() && camera && cameraTransform && cubeTransform){
         // 1. INVERZNA PROJEKCIJSKA MATRIKA, inverseProjection naredi clip->view
         /*
         pri ray castingu poznamo polozaj klika na zaslonu, zelimo ugotoviti v katero smer

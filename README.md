@@ -246,6 +246,42 @@ Kako sem to naredila:
 2. zarak (ray) potuje od kamere skozi mesto klika v 3D prostor, opisemo ga kot: P(t)=O+t*D, O=izhodisce zarka/kamera, D=smer zarka, t>=0 razdalja vzdolz zarka ce je D normaliziran, P(t)=tocka na zarku. Vse sm razlozila v enem notebooku na tablici, bejsikli nardimo vektor od kamere do far plane (z=1), nato to pretvarjamo dokler ne dobimo vse tocke v local koordinatah kocke (police) in nato izracunamo ce smo kliknili na kocko in kam.
 3. omara ki sm jo importala je narejena iz dveh delou, omare in predmetov v njej, zaenkrat sm ju pobarvala razlicne barve tok da se vidi ker se nimamo senc. 
 
+# SKRITJE IGRALCA OB VSTOPU V INTERACTION MODE
+- ob vstopu v mode interaction igralec "izgine", ne more se vec premikati, lahko pa dodajaj predmete v inventar (enega za vsako vrsto predmeta!)
+- ob izstopu iz mode interaction se player zespet pokaze in se lahko ponovno premika
+kako smo skrili igralca? samo preskocimo ga pri izrisovanju!
+1. v entity.ts sam dodala spremenljivko visible: boolean = true;
+2. v UnitRenderer.ts (vr. 269) in LitRenderer.ts (vr. 286) sem dodala pogoj if(!entity.visible) continue kar efektivno preskoci izris
+3. v main.ts okrog vrstice 500 kjer preverjamo disctanco playerja od omare, ce pride v interaction spremeniti visible=false in ko gre iz interaction visible=true
+to je to (tumbs up emoji)
+
+# LOGIKA ZA DODAJANJE SESTAVIN V KOTEU->KOCKO :D
+1. Dodajanje kocke in logika za Cllider
+Kocko iz scene sem preimenovala v "lonec".
+V Collider imamo strukturo ki uzame dva nasprotna vogala lika (v lokalnem k.s) in glede na to omeji movement:
+constructor(
+    public min: vec3,
+    public max: vec3,
+){}
+
+zato v main.ts pri LONEC dodam:
+
+lonec.addComponent(new Collider( //dodane meje za kocko, cez te LOKALNE meje kocke player ne more hoditi!
+    vec3.fromValues(-1, -1, -1),
+    vec3.fromValues(1, 1, 1)
+));
+
+2. Interakcija z loncem
+- najprej msem mogla razsirim GameMode struct ker rabim se en dodaten mode pri dodajanju sestavin v koteu:
+    enum GameMode {
+        NORMAL,
+        INTERACTION_OMARA,
+        INTERACTION_LONEC
+    }
+
+# KAKO DELUJE SCORING (TRENUTNO BREZ SCORE ZA CAS)
+
+
 # NAVODILA ZA UPORABO LUČI
 
 ## 1. Ustvarjanje luči

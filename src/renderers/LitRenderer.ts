@@ -277,9 +277,12 @@ export class LitRenderer {
      * @param pass render pass to draw in
      * @param scene the scene to render
      */
+    
     render(pass: GPURenderPassEncoder, scene: Scene) {
         pass.setBindGroup(0, this.frameBindGroup);
+        //ta zanka gre cez vsak predmet v sceni
         for (const entity of scene.entities) {
+            if (!entity.visible) continue; //DODANO: ce entity.visible=false preskocimo predmet pri izrisovanju
             const mesh = entity.getComponent(Mesh);
             if (!mesh) {
                 continue;

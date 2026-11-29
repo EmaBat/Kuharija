@@ -11,7 +11,7 @@ export class Entity {
     name: string | null = null;
     private _parent: Entity | null = null;
     private _components = new Map<ComponentConstructor<any>, any>();
-
+    visible: boolean = true; //dodano za skrivanje playerja
     /**
      * Adds a component. Keep in mind that an entity can have **only one** component of each type!
      * @param component A component to add to the entity; should implement interface {@link Component}
