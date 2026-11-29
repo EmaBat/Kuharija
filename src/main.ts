@@ -249,6 +249,17 @@ if (!playerTransform || !cubeTransform || !cameraTransform || !camera) {
     throw new Error("Igralec, kocka ali kamera nima komponente Transform.");
 }
 
+
+const pragZ = 9;
+const zacetniPolozaj = vec3.fromValues(
+    playerTransform.location[0], // obdrži prvotni x
+    playerTransform.location[1], // obdrži višino
+    10,                           // začetni z
+);
+
+playerTransform.location = vec3.clone(zacetniPolozaj);
+
+
 /*
 //==========Da se premika cilinder - tega še nočem ker ga hoče samo animirat da se premika
 const cylinder = scene.getEntityByName('Okostje');
@@ -353,21 +364,44 @@ let gameMode = GameMode.NORMAL;
 // ======== KONEC IGRE ======= //
 let konecIgre = false;
 
+let zacetekMerjenja: number | null = null;
+
+const prikazCasa = document.createElement("div");
+prikazCasa.className = "sporocilo";
+prikazCasa.style.top = "16px";
+prikazCasa.style.left = "16px";
+prikazCasa.style.transform = "none";
+prikazCasa.textContent = "Čas: 0 s";
+document.body.appendChild(prikazCasa);
+
 // v score dodaj se score za cas
-function preveriKonecIgre(){
-    if(!konecIgre && sestavineVLoncu.length === recept.length && sestavine.length === 0){
+function preveriKonecIgre() {
+    if (
+        !konecIgre &&
+        zacetekMerjenja !== null &&
+        sestavineVLoncu.length === recept.length &&
+        sestavine.length === 0
+    ) {
         konecIgre = true;
 
+        const porabljeneSekunde = (performance.now() - zacetekMerjenja) / 1000;
+        const casovnaKazen = Math.floor(Math.max(0, porabljeneSekunde - 60) / 5);
+        const koncniScore = Math.max(0, score - casovnaKazen);
         const ocenaNatancnosti = (score / recept.length) * 100;
 
+        prikazCasa.textContent =
+            `Čas: ${Math.floor(porabljeneSekunde)} s | ` +
+            `Vrstni red: ${score}/${recept.length} | ` +
+            `Časovna kazen: ${casovnaKazen} | ` +
+            `Rezultat: ${koncniScore}/${recept.length}`;
+
         console.log("Konec igre!");
-        console.log("Natancnost:", ocenaNatancnosti);
+        console.log("Natančnost vrstnega reda:", ocenaNatancnosti);
 
         //gumb za restart igre
-        gumbRestart.style.display = "block"; 
+        gumbRestart.style.display = "block";
     }
 }
-
 function restartIgre(){
     sestavineVLoncu.length = 0;
     sestavine.length = 0;
@@ -375,6 +409,12 @@ function restartIgre(){
 
     score = recept.length;
     konecIgre = false;
+    zacetekMerjenja = null;
+    prikazCasa.textContent = "Čas: 0 s";
+
+    if (playerTransform) {
+        playerTransform.location = vec3.clone(zacetniPolozaj);
+    }
     gameMode = GameMode.NORMAL;
 
     if(playerMesh){playerMesh.visible = true;}
@@ -593,12 +633,22 @@ function update(timestamp: number) {
     animateScene(scene, dt);
     computeTransforms(scene);
 
-    if (cameraEntity && player && gameMode==GameMode.NORMAL && celotenInventar.style.display === "none") { //gameMode==GameMode.NORMAL ker ne zelimo da se igralec premika ce daje sestavine v kosarico
-        // Nastavimo smer kamere glede na trenutno miško.
+    if (
+        cameraEntity &&
+        player &&
+        playerTransform &&
+        gameMode === GameMode.NORMAL &&
+        celotenInventar.style.display === "none"
+    ) {
         followPlayer(cameraEntity, player, orbitCamera);
 
-        // Premaknemo igralko glede na to smer.
+        const prejsnjiZ = playerTransform.location[2];
         movePlayer(scene, input, dt, cameraEntity);
+        const trenutniZ = playerTransform.location[2];
+
+        if (zacetekMerjenja === null && prejsnjiZ > pragZ && trenutniZ <= pragZ) {
+            zacetekMerjenja = performance.now();
+        }
     }
 
     computeTransforms(scene);
@@ -609,7 +659,7 @@ function update(timestamp: number) {
     }
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
-    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform){
+    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null){
     /*!!trenutno deluje ce se igralec pribliza "severne in juzne" strani kocke, to moramo se popraviti...odvisno od tega kaksna bo scena!!*/
         //dobimo lokacijo igralca in kocke in kamere
         const playerPosition = vec3.create();
@@ -832,7 +882,11 @@ function update(timestamp: number) {
         izprazniMiniInventar();
         izprazniVelikInventar();
     }
-
+    //za merjenje časa
+    if (zacetekMerjenja !== null) {
+        const sekunde = (performance.now() - zacetekMerjenja) / 1000;
+        prikazCasa.textContent = `Čas: ${Math.floor(sekunde)} s`;
+    }
 
     computeSkins(scene);
     updateBuffers(renderState, scene);
