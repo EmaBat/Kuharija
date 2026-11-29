@@ -77,7 +77,7 @@ export class Input {
     //tipke definirane za logiko igre
     private isLogicKey(code: string): boolean {
         return [
-            "Enter", "Space", "KeyX"
+            "Enter", "Space", "KeyE", "KeyX"
         ].includes(code);
     }
 }

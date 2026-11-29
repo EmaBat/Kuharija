@@ -999,7 +999,7 @@ function update(timestamp: number) {
     }
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
-    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null &&ogenjPrizganOb === null){
+    if((input.justPressed("Enter") || input.justPressed("Space")) && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null &&ogenjPrizganOb === null){
     /*!!trenutno deluje ce se igralec pribliza "severne in juzne" strani kocke, to moramo se popraviti...odvisno od tega kaksna bo scena!!*/
         //dobimo lokacijo igralca in kocke in kamere
         const playerPosition = vec3.create();
@@ -1211,7 +1211,7 @@ function update(timestamp: number) {
     }
 
     //ce player pritisne "space" naj se pokaze velik inventar
-    if(input.justPressed("Space")){
+    if(input.justPressed("KeyE")){
         if(celotenInventar.style.display === "none"){
             posodobiVelikInventar(); //izpis vseh pobranih sestavin
             inventar.remove(); //pobrisemo mini inventar zacasno, dokler se ne vrnemo nazaj
