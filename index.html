@@ -38,6 +38,60 @@
         text-align: center;
         pointer-events: none;             /* klik gre skozi do igre */
       }
+
+      .igralni-gumb {
+        padding: 8px 13px;
+        border: 2px solid #8b5a2b;
+        border-radius: 8px;
+        background: linear-gradient(#fff2cf, #e8cd95);
+        box-shadow: 0 3px 0 #8b5a2b;
+        color: #4a2e12;
+        font: bold 15px Georgia, serif;
+        cursor: pointer;
+      }
+
+      .igralni-gumb:hover:not(:disabled) {
+        background: #fff5db;
+      }
+
+      .igralni-gumb:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #8b5a2b;
+      }
+
+      .igralni-gumb:focus-visible {
+        outline: 2px solid #4a2e12;
+        outline-offset: 3px;
+      }
+
+      .igralni-gumb:disabled {
+        opacity: 0.5;
+        box-shadow: none;
+        cursor: default;
+      }
+
+      .igralni-gumb--ogenj {
+        background: linear-gradient(#a45028, #773719);
+        border-color: #693015;
+        color: #fff4d7;
+      }
+
+      .igralni-gumb--ogenj:hover:not(:disabled) {
+        background: #a45028;
+      }
+
+      .vrstica-timerja,
+      .knjiga-listanje {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .vrstica-timerja {
+        margin-top: 6px;
+      }
       
     </style>
   </head>

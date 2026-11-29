@@ -85,9 +85,11 @@ if(!omaraScene){throw new Error("Omare ni mogoce naloziti.");}
 
 console.log(scene);
 const icosphere = scene.getEntityByName('Icosphere');
+/*
 if (icosphere) {
     playAnimation(scene, icosphere, 'IkosferaAkcija');
 }
+*/
 //po uspesnem nalaganju scene
 //pošičemo kamero
 const cameraEntity = scene.getEntityByName("Camera");
@@ -162,6 +164,9 @@ lonec.addComponent(new Collider( //dodane meje za kocko, cez te LOKALNE meje koc
     vec3.fromValues(-1, -1, -1),
     vec3.fromValues(1, 1, 1)
 ));
+
+
+//gumb za začetek kuhanja
 
 //=========KNJIGA RECEPTOV==============
 const kockaRecepta = new Entity();
@@ -389,6 +394,14 @@ let konecIgre = false;
 
 let zacetekMerjenja: number | null = null;
 
+
+//gumbi za ogenj in merjenje časa
+let ogenjPrizganOb: number | null = null;
+let casPripraveSekunde = 0;
+
+let pomozniTimerZacetOb: number | null = null;
+let ustavljeniPomozniCasMs = 0;
+
 const prikazCasa = document.createElement("div");
 prikazCasa.className = "sporocilo";
 prikazCasa.style.top = "16px";
@@ -397,6 +410,8 @@ prikazCasa.style.transform = "none";
 prikazCasa.textContent = "Čas: 0 s";
 document.body.appendChild(prikazCasa);
 
+/*
+//=============STATRA FUNKCIJA ZA KONEC IGRE=============
 // v score dodaj se score za cas
 function preveriKonecIgre() {
     if (
@@ -425,15 +440,27 @@ function preveriKonecIgre() {
         gumbRestart.style.display = "block";
     }
 }
+*/
 function restartIgre(){
     sestavineVLoncu.length = 0;
     sestavine.length = 0;
     stevecSestavin = 0;
 
-    score = recept.length;
+    //score = recept.length;
     konecIgre = false;
     zacetekMerjenja = null;
     prikazCasa.textContent = "Čas: 0 s";
+    ogenjPrizganOb = null;
+    casPripraveSekunde = 0;
+    pomozniTimerZacetOb = null;
+    ustavljeniPomozniCasMs = 0;
+
+    prikazPomoznegaTimerja.textContent = "0,0 s";
+    ploscaLonca.style.display = "none";
+    prikazRezultata.style.display = "none";
+    prikazRecepta.style.display = "none";
+
+    celotenInventar.style.display = "none";
 
     if (playerTransform) {
         playerTransform.location = vec3.clone(zacetniPolozaj);
@@ -473,6 +500,165 @@ gumbRestart.addEventListener("click", () => {
     restartIgre();
 });
 
+
+
+const ploscaLonca = document.createElement("div");
+ploscaLonca.className = "sporocilo";
+Object.assign(ploscaLonca.style, {
+    top: "50%",
+    left: "auto",
+    right: "20px",
+    transform: "translateY(-50%)",
+    display: "none",
+    pointerEvents: "auto",
+    gap: "8px",
+});
+
+const gumbPrizgi = document.createElement("button");
+const gumbUgasni = document.createElement("button");
+const gumbTimer = document.createElement("button");
+
+const gumbResetTimer = document.createElement("button");
+gumbResetTimer.textContent = "Ponastavi";
+gumbResetTimer.setAttribute("aria-label", "Ponastavi timer");
+
+gumbResetTimer.addEventListener("click", () => {
+    ustavljeniPomozniCasMs = 0;
+
+    if (pomozniTimerZacetOb !== null) {
+        pomozniTimerZacetOb = performance.now();
+    }
+});
+
+gumbPrizgi.classList.add("igralni-gumb", "igralni-gumb--ogenj");
+gumbUgasni.classList.add("igralni-gumb");
+gumbTimer.classList.add("igralni-gumb");
+gumbResetTimer.classList.add("igralni-gumb");
+
+const prikazPomoznegaTimerja = document.createElement("div");
+
+gumbPrizgi.textContent = "Prižgi ogenj";
+gumbUgasni.textContent = "Ugasni ogenj";
+gumbTimer.textContent = "Timer";
+prikazPomoznegaTimerja.textContent = "0,0 s";
+
+const vrsticaTimerja = document.createElement("div");
+vrsticaTimerja.className = "vrstica-timerja";
+vrsticaTimerja.append(gumbTimer, gumbResetTimer);
+
+ploscaLonca.append(
+    gumbPrizgi, gumbUgasni, vrsticaTimerja, prikazPomoznegaTimerja,
+);
+document.body.appendChild(ploscaLonca);
+
+gumbPrizgi.addEventListener("click", () => {
+    if (
+        konecIgre ||
+        gameMode !== GameMode.INTERACTION_LONEC ||
+        ogenjPrizganOb !== null ||
+        zacetekMerjenja === null
+    ) {
+        return;
+    }
+
+    if (sestavineVLoncu.length === 0) {
+        prikaziSporocilo("Najprej dodaj sestavino v lonec.");
+        return;
+    }
+
+    const zdaj = performance.now();
+    ogenjPrizganOb = zdaj;
+    casPripraveSekunde = (zdaj - zacetekMerjenja) / 1000;
+
+    
+    if (!inventar.isConnected) {
+        document.body.appendChild(inventar);
+    }
+
+    prikazCasa.textContent =`Čas priprave: ${casPripraveSekunde.toFixed(1)} s`;
+});
+
+gumbUgasni.addEventListener("click", () => {
+    if (
+        konecIgre ||
+        gameMode !== GameMode.INTERACTION_LONEC ||
+        ogenjPrizganOb === null
+    ) {
+        return;
+    }
+
+    const casKuhanjaSekunde = (performance.now() - ogenjPrizganOb) / 1000;
+    ogenjPrizganOb = null;
+    pokaziRezultatJedi(casKuhanjaSekunde);
+});
+
+gumbTimer.addEventListener("click", () => {
+    const zdaj = performance.now();
+
+    if (pomozniTimerZacetOb === null) {
+        pomozniTimerZacetOb = zdaj;
+    } else {
+        ustavljeniPomozniCasMs += zdaj - pomozniTimerZacetOb;
+        pomozniTimerZacetOb = null;
+    }
+});
+
+
+
+const prikazRezultata = document.createElement("div");
+prikazRezultata.className = "sporocilo";
+prikazRezultata.style.top = "50%";
+prikazRezultata.style.display = "none";
+
+const naslovJedi = document.createElement("h2");
+const prikazZvezdic = document.createElement("div");
+prikazZvezdic.style.fontSize = "36px";
+
+const podrobnostiJedi = document.createElement("p");
+podrobnostiJedi.style.whiteSpace = "pre-line";
+
+Object.assign(gumbRestart.style, {
+    position: "static",
+    transform: "none",
+    margin: "16px auto 0",
+});
+
+prikazRezultata.append(
+    naslovJedi, prikazZvezdic, podrobnostiJedi, gumbRestart,
+);
+document.body.appendChild(prikazRezultata);
+
+function pokaziRezultatJedi(casKuhanjaSekunde: number) {
+    const ocena = oceniJed(
+        sestavineVLoncu,
+        casPripraveSekunde,
+        casKuhanjaSekunde,
+    );
+
+    naslovJedi.textContent = ocena.ime;
+    prikazZvezdic.textContent =
+        "★".repeat(ocena.zvezdice) + "☆".repeat(5 - ocena.zvezdice);
+
+    const rezultat = ocena.moznihTock > 0
+        ? `${ocena.rezultat}/${ocena.moznihTock}`
+        : "0";
+
+    podrobnostiJedi.textContent = [
+        `Rezultat: ${rezultat}`,
+        `Točke za vrstni red: ${ocena.tockeZaVrstniRed}`,
+        `Točke za kuhanje: ${ocena.tockeZaKuhanje}/2`,
+        `Čas priprave: ${casPripraveSekunde.toFixed(1)} s`,
+        `Čas kuhanja: ${casKuhanjaSekunde.toFixed(1)} s`,
+        `Čas po receptu: ${ocena.ciljniCas === null ? "—" : `${ocena.ciljniCas} s`}`,
+        `Časovna kazen za pripravo: ${ocena.casovnaKazen}`,
+    ].join("\n");
+
+    konecIgre = true;
+    ploscaLonca.style.display = "none";
+    prikazRezultata.style.display = "block";
+    gumbRestart.style.display = "block";
+}
+
 // ------ graficni element ----- //
 // MINI INVENTAR - vedno prikazan na dnu zaslona (zaenkrat sm naredila tkao da skoz vidimo prvih 5 dodanih elementou)
 const inventar = document.createElement("div");
@@ -488,27 +674,21 @@ inventar.style.border = "2px solid #777";
 document.body.appendChild(inventar);
 
 //funcija za premik el. v inventarju
-function dodajVLonec(i: number){
-    // i < sestavine.length ce sploh imamo sestavino na tistem polju!
-    if(!konecIgre && gameMode === GameMode.INTERACTION_LONEC && i < sestavine.length){
-        const pricakovanaSestavina = recept[sestavineVLoncu.length];
-        const dodanaSestavina = sestavine[i];
-
-        if(pricakovanaSestavina !== dodanaSestavina){
-            score--;
-        }
-
-        sestavineVLoncu.push(sestavine[i]);
-        sestavine.splice(i, 1);
-        stevecSestavin--;
-
-        console.log("Sestavine v loncu:", sestavineVLoncu);
-        console.log("Sestavine v inventarju:", sestavine);
-        console.log("Trenutni score:", score);
-
-        osveziInventar();
-        preveriKonecIgre();
+function dodajVLonec(i: number) {
+    if (
+        konecIgre ||
+        gameMode !== GameMode.INTERACTION_LONEC ||
+        i < 0 ||
+        i >= sestavine.length
+    ) {
+        return;
     }
+
+    sestavineVLoncu.push(sestavine[i]);
+    sestavine.splice(i, 1);
+    stevecSestavin--;
+
+    osveziInventar();
 }
 
 //funcija za update inventarjeu ce brisemo sestavine
@@ -633,33 +813,150 @@ const omara = [
     ["krogla4", "piramida2", "piramida3"]
 ];
 
-const recept = [
-    "krogla1", "krogla2", "piramida1", 
-     "kocka1", "kocka2", "krogla3",
-     "krogla4", "piramida2", "piramida3"
+type Recept = {
+    ime: string;
+    sestavine: string[];
+    casKuhanjaSekunde: number;
+};
+//seznam receptov - dodaš kolko češ
+const recepti: Recept[] = [
+    {
+        ime: "Čarovniška juha",
+        sestavine: ["kocka2", "piramida1", "krogla1"],
+        casKuhanjaSekunde: 3,
+    },
+    {
+        ime: "Tri piramide",
+        sestavine: ["piramida1", "piramida2", "piramida3"],
+        casKuhanjaSekunde: 5,
+    },
+    {
+        ime: "Čarovniška Enolončnica",
+        sestavine: [
+            "krogla1", "krogla2", "piramida1",
+            "kocka1", "kocka2", "krogla3",
+            "krogla4", "piramida2", "piramida3",
+        ],
+        casKuhanjaSekunde: 9,
+    },
 ];
+
+function oceniJed(
+    sestavineJedi: string[],
+    casPriprave: number,
+    casKuhanja: number,
+) {
+    const urejeneSestavine = [...sestavineJedi].sort();
+
+    const recept = recepti.find(({ sestavine }) =>
+        sestavine.length === urejeneSestavine.length &&
+        [...sestavine].sort().every(
+            (sestavina, i) => sestavina === urejeneSestavine[i],
+        ),
+    );
+
+    const tockeZaVrstniRed = recept?.sestavine.filter(
+        (sestavina, i) => sestavina === sestavineJedi[i],
+    ).length ?? 0;
+
+    const ciljniCas = recept?.casKuhanjaSekunde ?? null;
+    const odstopanje = ciljniCas === null
+        ? Infinity
+        : Math.abs(casKuhanja - ciljniCas);
+
+    let tockeZaKuhanje = 0;
+    if (odstopanje <= 1) {
+        tockeZaKuhanje = 2;
+    } else if (odstopanje <= 3) {
+        tockeZaKuhanje = 1;
+    }
+
+    const moznihTock = recept ? recept.sestavine.length + 2 : 0;
+    const casovnaKazen = Math.floor(Math.max(0, casPriprave - 60) / 5);
+    const rezultat = Math.max(
+        0,
+        tockeZaVrstniRed + tockeZaKuhanje - casovnaKazen,
+    );
+    const zvezdice = rezultat > 0
+        ? Math.max(1, Math.floor(5 * rezultat / moznihTock))
+        : 0;
+
+    return {
+        ime: recept?.ime ?? "Neprepoznana jed",
+        ciljniCas,
+        tockeZaVrstniRed,
+        tockeZaKuhanje,
+        moznihTock,
+        casovnaKazen,
+        rezultat,
+        zvezdice,
+    };
+}
+
+
 //za prikaz recepta v knjigi receptov
+let stranRecepta = 0;
+
 const prikazRecepta = document.createElement("div");
 prikazRecepta.className = "sporocilo";
 prikazRecepta.style.top = "50%";
 prikazRecepta.style.display = "none";
+prikazRecepta.style.pointerEvents = "auto";
 
-const naslovRecepta = document.createElement("div");
-naslovRecepta.textContent = "Recept";
-
+const naslovRecepta = document.createElement("h2");
 const seznamRecepta = document.createElement("ol");
+const prikazCasaRecepta = document.createElement("p");
 seznamRecepta.style.textAlign = "left";
 
-for (const sestavina of recept) {
-    const vrstica = document.createElement("li");
-    vrstica.textContent = sestavina;
-    seznamRecepta.appendChild(vrstica);
+const stevilkaStrani = document.createElement("span");
+const gumbNazaj = document.createElement("button");
+const gumbNaprej = document.createElement("button");
+
+gumbNazaj.textContent = "← Nazaj";
+gumbNaprej.textContent = "Naprej →";
+
+function osveziStranRecepta() {
+    const izbraniRecept = recepti[stranRecepta];
+    prikazCasaRecepta.textContent =`Čas kuhanja: ${izbraniRecept.casKuhanjaSekunde} s`;
+    naslovRecepta.textContent = izbraniRecept.ime;
+    seznamRecepta.replaceChildren();
+
+    for (const sestavina of izbraniRecept.sestavine) {
+        const vrstica = document.createElement("li");
+        vrstica.textContent = sestavina;
+        seznamRecepta.appendChild(vrstica);
+    }
+
+    stevilkaStrani.textContent = ` ${stranRecepta + 1} / ${recepti.length} `;
+    gumbNazaj.disabled = stranRecepta === 0;
+    gumbNaprej.disabled = stranRecepta === recepti.length - 1;
 }
 
-prikazRecepta.append(naslovRecepta, seznamRecepta);
-document.body.appendChild(prikazRecepta);
+gumbNazaj.addEventListener("click", () => {
+    stranRecepta--;
+    osveziStranRecepta();
+});
 
-let score = recept.length;
+gumbNaprej.addEventListener("click", () => {
+    stranRecepta++;
+    osveziStranRecepta();
+});
+
+gumbNazaj.classList.add("igralni-gumb");
+gumbNaprej.classList.add("igralni-gumb");
+
+const vrsticaListanja = document.createElement("div");
+vrsticaListanja.className = "knjiga-listanje";
+vrsticaListanja.append(gumbNazaj, stevilkaStrani, gumbNaprej);
+
+prikazRecepta.append(
+    naslovRecepta, seznamRecepta, prikazCasaRecepta, vrsticaListanja,
+);
+document.body.appendChild(prikazRecepta);
+osveziStranRecepta();
+//konec prikaz recepta
+
+//let score = recept.length;
 
 
 const sestavine: string[] = [];
@@ -702,7 +999,7 @@ function update(timestamp: number) {
     }
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
-    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null){
+    if(input.justPressed("Enter") && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null &&ogenjPrizganOb === null){
     /*!!trenutno deluje ce se igralec pribliza "severne in juzne" strani kocke, to moramo se popraviti...odvisno od tega kaksna bo scena!!*/
         //dobimo lokacijo igralca in kocke in kamere
         const playerPosition = vec3.create();
@@ -934,10 +1231,31 @@ function update(timestamp: number) {
         izprazniVelikInventar();
     }
     //za merjenje časa
+    const zdaj = performance.now();
+
     if (zacetekMerjenja !== null) {
-        const sekunde = (performance.now() - zacetekMerjenja) / 1000;
+        const sekunde = (zdaj - zacetekMerjenja) / 1000;
         prikazCasa.textContent = `Čas: ${Math.floor(sekunde)} s`;
     }
+
+    ploscaLonca.style.display =
+        gameMode === GameMode.INTERACTION_LONEC ? "grid" : "none";
+
+    gumbPrizgi.disabled = ogenjPrizganOb !== null;
+    gumbUgasni.disabled = ogenjPrizganOb === null;
+
+    const pomozniCasMs = ustavljeniPomozniCasMs +
+        (pomozniTimerZacetOb === null ? 0 : zdaj - pomozniTimerZacetOb);
+
+    gumbTimer.textContent = pomozniTimerZacetOb !== null
+        ? "Ustavi timer"
+        : ustavljeniPomozniCasMs > 0 ? "Nadaljuj timer" : "Zaženi timer";
+
+    prikazPomoznegaTimerja.textContent =
+        `${(pomozniCasMs / 1000).toLocaleString("sl-SI", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+        })} s`;
 
     computeSkins(scene);
     updateBuffers(renderState, scene);
