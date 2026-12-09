@@ -42,10 +42,108 @@ git push    -Pošlje shranjene commite na GitHub.
 
 
 #TO DO:
-- boundaries na tleh da ne more it dlje kot so narisana tla
-   - osvetlitev (od kje prihaja luč - maybe strop- sveče okoli prostora, ogenj pod kotlom ... - pač treba je narediti da je možno dodati različne vire svetlobe v prostoru)
+- boundaries na tleh da ne more it dlje kot so narisana tla - damo samo steno 
+
+- izbira levelov (različne težavnosti, naprimer hard level ko kuhaš se skrije timer da ne moreš na tisti timer gledat, manjše dovoljeno odstopanje od časa) - ko izbereš level moreš na pravo nadstropje (vsak level novo nadstropje)
+ - ljudje hodijo v našo gostilno in naročajo hrano
+ - več nadstropij
+ - več receptov
+ - - ko prideš blizu omare ali lonca,... se doda neka namig na dnu ekrana: "SPACE" itd.
+ - omejen inventory in potem upgrades da imaš večji inventory
+ - novi skills več kot kuhaš, tečeš hitreje, lahko skačeš, večji inventory, lahko neseš knjigo s sabo,...
+ - popravek napake med kuhanjem - lahko vržeš stran kar imaš trenutno - naprimer če daš noter korenček ga lahko ven pobereš, če daš pa mleko pa ne moreš
+ - dodamo koš kamor vržeš celo juho lahko emd igranjem in začneš znova
+ - prirpava sestavin, rezanje, umivanje,...
+ - mešanje juhe
+ - element lahko večkrat vzameš (imaš basket korenčka in lahko naprier 20 korenčkov vzameš)
+ - dodamo zvočne effekte
+ - gumb za: "I GIVE UPPP"
 
 
+ TODO GLEDE NA KRITERIJ:
+ +1 : Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje
+
+ +2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije)
+
+ +1 Ključi in vrata	Določen ključ odpre določena vrata (maybe določen ključ odpre neko omaro - da dobiš več sestavin); vrata se premaknejo ali zavrtijo in sprostijo prehod
+
+ +1 Potiskanje predmetov	Škatle upoštevajo trke s svetom; z njimi igralec doseže višje mesto (nbaprimer polico ki je visoko na steni) ali obremeni pritisno ploščo
+
+ +1 Pogovor z osebkom	Dialog z izbirami ali naloga, ki vpliva na potek igre (npr. odklene novo območje) - npc's ki pridejo naročar hrano. lahko če izpolniš njihov quest ti dajo dodaten recept
+
+
+ +1 Pobiranje predmetov	Predmeti ob dotiku izginejo in spremenijo stanje (za nas naprimer ko vzamemo jajce iz stojala izgine tisto jajce pač - oziroma kirakoli hrana pač bo) (točke, življenja, inventar), ki je prikazano igralcu
+
+ +1 Pasti in nevarnosti	Bodice, lava ali padajoče ploščadi igralcu vzamejo življenje ali ga vrnejo na kontrolno točko (Lahko naredimo da te oggenj poškoduje če greš po njem)
+
+ +1 Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje (to smo rekle da lahko damo kot skills ki jih lahko unlockaš - šprint, letenje, dash,...)
+ +3 Umetna inteligenca nasprotnikov	Končni avtomat in iskanje poti (A* po mreži ali navigacijski mreži)	lahko naredimo pathfinding za npc's ki naročajo hrano
+
+
+ FIZIKA:
+ +1 Težnost in skakanje: padanje, pristanek na tleh, skok le s tal	 
+
+
+ +3 - 5Fizika togih teles: rotacije, impulzni odziv, trenje, odboji, potiskanje in zlaganje predmetov, simulacija tkanin ali kapljevine	- to lahko naredimo naprimer za nalivanje vode, ali pa ko bomo imeli premikanje pručke da lahko nekjaj dosežeš - ali pa različna implementacija odbijanja ko vržeš sestavine
+
+ +4 Napredna fizika (npr. kompleksni sistemi sil, poligonsko zaznavanje trkov)????? nevem če se nam da ampak lahko		
+
+ STRUKTURA IGRE:
+ +2 Vmesnik in zvok	HUD (življenja, točke, čas ali inventar) – NE HTML, meniji (začetni zaslon z navodili, pavza, konec igre) in zvočni učinki
+
+ +1 Več stopenj	Stopnje opisane v podatkovnih datotekah (npr. JSON), s shranjevanjem napredka
+
+ GRAFIKA:
+ +2 Sistem delcev (ogenj, dim, iskre, eksplozije), posodabljanje v računskem senčilniku 
+ +1 Globinska megla
+ +1 Več vrst luči (usmerjena, točkovne, reflektor), vsaj 4 hkrati
+ +1-3 Preslikava normal (normal mapping)	odvisno od implementacije (objektni ali tangentni prostor)
+
+
+ Teksture: UV-koordinate, vzorčevalnik, teksturirana tla in predmeti	1	 
+	 
+	 
+Osnovna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učinka (npr. gamma korekcija, tone mapping, …)	1 za vsakega	 
+Napredna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učinka (npr. bloom, globinska ostrina, konture, …)	2 za vsakega	 
+
+PBR materiali: napredni osvetlitveni modeli (kovinskost in hrapavost, npr. iz glTF)	2	 
+Sence s senčnimi preslikavami (shadow mapping) in mehkimi robovi (PCF) za vsaj eno luč	3 - 4	odvisno od dodelanosti
+
+	 
+
+Preslikava paralakse (parallax mapping)	2	 
+Preslikava obzorja (horizon mapping)	2	 
+Napredne animacije: avtomat stanj, mešanje …	2	 
+Animiran senčilnik	2	 
+Ambientno zastiranje v prostoru zaslona (Screen Space Ambient Occlusion)	3	 
+Preslikava okolja (environment mapping)	3 - 4	odvisno od implementacije
+Glajenje robov (Antialiasing)	3	 
+Metanje žarkov (raycasting): izbiranje z miško, streljanje z žarki, preverjanje vidnosti	1	 
+Nalepke (decals)	3	 
+Odloženo upodabljanje	5	 
+Upodabljanje na več platnih	2	 	
+	
+ 
+
+ŽE NAREJENO GLEDE NA KRIERIJ:
+ Interakcija	Premikanje igralca po 3D prostoru s tipkovnico in miško, neodvisno od hitrosti sličic	1
+ Uporaba predmetov iz inventarja	Pobrani predmet se kasneje namensko uporabi (svetilka, bomba, orodje)	1
+ Zaznavanje trkov z ovirami in odziv: igralec ne prehaja skozi stene	1 - 3	odvisno od izbrane implementacije
+ Prožilna območja: zaznavanje dotika predmeta ali vstopa v območje (pobiranje, cilj, past)	1 - 3	odvisno od implementacije
+ Cilj igre – zmaga	Jasen cilj; igro je mogoče uspešno dokončati	1
+ Cilj igre – poraz	Možen poraz ali ponoven poskus (življenja, časovna omejitev, padec, ponovni zagon)	1
+ Osvetlitev po Phongovem ali Blinn-Phongovem modelu: ambientna, razpršitvena in zrcalna komponenta	2	Če kombinirate več modelov osvetlitve, se točke posameznih modelov seštejejo (vendar le enkrat, torej če imate dve različni implementaciji Phonga, še vedno dobite zgolj 2 točki) 2
+ Osvetlitev po Lambertovem modelu: ambientna in difuzna komponenta	1
+
+
+
+ VPRAŠLJIVO ČE BI SE DALO ZA NAŠO IGRCO:
+ Nasprotniki	Nasprotniki patruljirajo ali sledijo igralcu in mu jemljejo življenja; igralec jih lahko premaga	2
+ Stikala in uganke	Stikala ali pritisne plošče spremenijo svet (odprejo prehod, premaknejo predmet); uganka zahteva pravilno zaporedje ali kombinacijo	2
+
+Spreminjanje sveta	Gradnja ali rušenje (bloki, uničljive stene), ki trajno spremeni sceno in trke	2
+Premične ploščadi	Ploščadi se gibljejo po poti; igralec se pelje z njimi in ne zdrsne z njih	1
+Proceduralno generiranje	Proceduralno generiranje sveta/elementov +3
 
 
 ### Vhodni podatki
