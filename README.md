@@ -61,7 +61,6 @@ git push    -Pošlje shranjene commite na GitHub.
 
 
  TODO GLEDE NA KRITERIJ:
- +1 : Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje
 
  +2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije)
 
@@ -81,7 +80,7 @@ git push    -Pošlje shranjene commite na GitHub.
 
 
  FIZIKA:
- +1 Težnost in skakanje: padanje, pristanek na tleh, skok le s tal	 
+ 
 
 
  +3 - 5Fizika togih teles: rotacije, impulzni odziv, trenje, odboji, potiskanje in zlaganje predmetov, simulacija tkanin ali kapljevine	- to lahko naredimo naprimer za nalivanje vode, ali pa ko bomo imeli premikanje pručke da lahko nekjaj dosežeš - ali pa različna implementacija odbijanja ko vržeš sestavine
@@ -123,7 +122,7 @@ Upodabljanje na več platnih	2
 	
  
 
-ŽE NAREJENO GLEDE NA KRIERIJ:
+ŽE NAREJENO GLEDE NA KRIERIJ: (13?? Maybe nevem kako bojo šteli kaj je dobra implementacija in kaj slaba)
  Interakcija	Premikanje igralca po 3D prostoru s tipkovnico in miško, neodvisno od hitrosti sličic	1
  Uporaba predmetov iz inventarja	Pobrani predmet se kasneje namensko uporabi (svetilka, bomba, orodje)	1
  Zaznavanje trkov z ovirami in odziv: igralec ne prehaja skozi stene	1 - 3	odvisno od izbrane implementacije
@@ -133,6 +132,7 @@ Upodabljanje na več platnih	2
  Osvetlitev po Phongovem ali Blinn-Phongovem modelu: ambientna, razpršitvena in zrcalna komponenta	2	Če kombinirate več modelov osvetlitve, se točke posameznih modelov seštejejo (vendar le enkrat, torej če imate dve različni implementaciji Phonga, še vedno dobite zgolj 2 točki) 2
  Osvetlitev po Lambertovem modelu: ambientna in difuzna komponenta	1
  Metanje žarkov (raycasting): izbiranje z miško, streljanje z žarki, preverjanje vidnosti	1
+  +1 Težnost in skakanje: padanje, pristanek na tleh, skok le s tal	
 
 
 

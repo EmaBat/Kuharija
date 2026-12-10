@@ -117,7 +117,13 @@ export function movePlayer(
         const obstacles = collectObstacles(scene, entity);
         const nextPosition = vec3.clone(transform.location);
 
-        const distance = controller.speed * dt;
+        const sprinting =
+            controller.sprintEnabled &&
+            (input.isDown("ControlLeft") || input.isDown("ControlRight"));
+            console.log("sprinting: ", sprinting);
+
+        const speed = sprinting ? controller.speed * 1.6 : controller.speed;
+        const distance = speed * dt;
 
         // Premik razdelimo na manjše korake.
         const maxStep = Math.min(

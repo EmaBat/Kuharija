@@ -110,7 +110,8 @@ if (!player) {
     throw new Error("V sceni ni objekta Okostje.");
 }
 
-player.addComponent(new PlayerController(3));
+const playerController = new PlayerController(3);
+player.addComponent(playerController);
 //const playerMesh = scene.getEntityByName("Valj");
 
 
@@ -339,6 +340,7 @@ const groundHeight = zacetniPolozaj[1];
 const gravity = 15;
 const jumpSpeed = 5;
 let verticalVelocity = 0;
+let jumpsUsed = 0;
 
 
 /*
@@ -519,6 +521,11 @@ function restartIgre(){
     if (playerTransform) {
         playerTransform.location = vec3.clone(zacetniPolozaj);
         verticalVelocity = 0;
+        if (playerTransform) {
+            playerTransform.location = vec3.clone(zacetniPolozaj);
+            verticalVelocity = 0;
+            jumpsUsed = 0;
+        }
     }
     gameMode = GameMode.NORMAL;
 
@@ -1034,8 +1041,14 @@ function update(timestamp: number) {
             celotenInventar.style.display === "none" &&
             input.justPressed("Space");
 
-        if (onGround && jumpRequested) {
+        const canDoubleJump =
+            !onGround &&
+            playerController.doubleJumpEnabled &&
+            jumpsUsed === 1;
+
+        if (jumpRequested && (onGround || canDoubleJump)) {
             verticalVelocity = jumpSpeed;
+            jumpsUsed += 1;
         }
 
         if (!onGround || verticalVelocity > 0) {
@@ -1045,6 +1058,7 @@ function update(timestamp: number) {
             if (nextY <= groundHeight) {
                 playerTransform.location = vec3.fromValues(x, groundHeight, z);
                 verticalVelocity = 0;
+                jumpsUsed = 0
             } else {
                 playerTransform.location = vec3.fromValues(x, nextY, z);
             }

@@ -7,5 +7,7 @@ export class PlayerController implements Component {
         public speed: number = 3,
         public halfWidth: number = 0.5,
         public halfDepth: number = 0.5,
+        public sprintEnabled = true,
+        public doubleJumpEnabled = true,
     ) {}
 }

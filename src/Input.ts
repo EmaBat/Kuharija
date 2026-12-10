@@ -71,6 +71,7 @@ export class Input {
         return [
             "KeyW", "KeyA", "KeyS", "KeyD",
             "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight",
+            "ControlLeft", "ControlRight",
         ].includes(code);
     }
 
