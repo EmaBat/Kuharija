@@ -365,7 +365,7 @@ export class GLTFParser {
         if (primitive.material !== undefined) {
             material = await this.parseMaterial(primitive.material);
         } else {
-            const bitmap = await createTempTexture();
+            const bitmap = await createTempTexture(vec4.fromValues(1, 1, 1, 1));
             material = new BasicMaterial(bitmap, vec4.fromValues(1, 1, 1, 1));
         }
 
@@ -514,7 +514,7 @@ export class GLTFParser {
     }
 
     async parseMaterial(index: number) {
-        const bitmap = await createTempTexture();
+        const bitmap = await createTempTexture(vec4.fromValues(1, 1, 1, 1));
 
         if (!this.data.materials) {
             console.warn("No materials found in GLTF");
