@@ -334,6 +334,12 @@ const zacetniPolozaj = vec3.fromValues(
 
 playerTransform.location = vec3.clone(zacetniPolozaj);
 
+//za skoke
+const groundHeight = zacetniPolozaj[1];
+const gravity = 15;
+const jumpSpeed = 5;
+let verticalVelocity = 0;
+
 
 /*
 //==========Da se premika cilinder - tega še nočem ker ga hoče samo animirat da se premika
@@ -512,6 +518,7 @@ function restartIgre(){
 
     if (playerTransform) {
         playerTransform.location = vec3.clone(zacetniPolozaj);
+        verticalVelocity = 0;
     }
     gameMode = GameMode.NORMAL;
 
@@ -1019,6 +1026,31 @@ function update(timestamp: number) {
     const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
     lastTime = timestamp;
 
+    if (gameMode === GameMode.NORMAL && playerTransform) {
+        const [x, y, z] = playerTransform.location;
+        const onGround = y <= groundHeight && verticalVelocity === 0;
+        const jumpRequested =
+            dt > 0 &&
+            celotenInventar.style.display === "none" &&
+            input.justPressed("Space");
+
+        if (onGround && jumpRequested) {
+            verticalVelocity = jumpSpeed;
+        }
+
+        if (!onGround || verticalVelocity > 0) {
+            const nextY = y + verticalVelocity * dt - 0.5 * gravity * dt * dt;
+            verticalVelocity -= gravity * dt;
+
+            if (nextY <= groundHeight) {
+                playerTransform.location = vec3.fromValues(x, groundHeight, z);
+                verticalVelocity = 0;
+            } else {
+                playerTransform.location = vec3.fromValues(x, nextY, z);
+            }
+        }
+    }
+
     animateScene(scene, dt);
     computeTransforms(scene);
 
@@ -1048,7 +1080,16 @@ function update(timestamp: number) {
     }
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
-    if((input.justPressed("Enter") || input.justPressed("Space")) && cameraTransform && playerTransform && cubeTransform && lonecTransform  &&zacetekMerjenja !== null &&ogenjPrizganOb === null){
+    if (
+    input.justPressed("Enter") &&
+    cameraTransform &&
+    playerTransform &&
+    playerTransform.location[1] <= groundHeight &&
+    cubeTransform &&
+    lonecTransform &&
+    zacetekMerjenja !== null &&
+    ogenjPrizganOb === null
+    ) {
     /*!!trenutno deluje ce se igralec pribliza "severne in juzne" strani kocke, to moramo se popraviti...odvisno od tega kaksna bo scena!!*/
         //dobimo lokacijo igralca in kocke in kamere
         const playerPosition = vec3.create();

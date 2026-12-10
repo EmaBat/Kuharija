@@ -94,7 +94,7 @@ export function movePlayer(
 
         vec3.normalize(direction, direction);
 
-         //=========da se čarovnica obrne skupaj s kamero
+         //=========da se čarovnica obrne skupaj s kamero, ko se premika=========
         const yaw = Math.atan2(-direction[0], -direction[2]);
         const targetRotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 
