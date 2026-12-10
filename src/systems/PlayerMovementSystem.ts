@@ -1,4 +1,4 @@
-import { vec3 } from "gl-matrix";
+import { quat, vec3 } from "gl-matrix";
 import type { Scene } from "../Scene.ts";
 import type { Input } from "../Input.ts";
 import { Transform } from "../components/Transform.ts";
@@ -93,6 +93,25 @@ export function movePlayer(
         }
 
         vec3.normalize(direction, direction);
+
+         //=========da se čarovnica obrne skupaj s kamero
+        const yaw = Math.atan2(-direction[0], -direction[2]);
+        const targetRotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
+
+        const angle = quat.getAngle(transform.rotation, targetRotation);
+        const maxTurn = 4 * Math.PI * dt; // največ 720° na sekundo
+
+        if (angle > maxTurn) {
+            transform.rotation = quat.slerp(
+                quat.create(),
+                transform.rotation,
+                targetRotation,
+                maxTurn / angle,
+            );
+            continue; // to sličico se samo obrne
+        }
+
+        transform.rotation = targetRotation;
 
         // Poiščemo vse ovire s komponento Collider.
         const obstacles = collectObstacles(scene, entity);

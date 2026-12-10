@@ -98,6 +98,9 @@ git push    -Pošlje shranjene commite na GitHub.
  +1 Globinska megla
  +1 Več vrst luči (usmerjena, točkovne, reflektor), vsaj 4 hkrati
  +1-3 Preslikava normal (normal mapping)	odvisno od implementacije (objektni ali tangentni prostor)
+ +2 PBR materiali: napredni osvetlitveni modeli (kovinskost in hrapavost, npr. iz glTF) -  Lahko naredimo kovinski kotel
+ 	 
+ +3 - 4	odvisno od dodelanosti Sence s senčnimi preslikavami (shadow mapping) in mehkimi robovi (PCF) za vsaj eno luč	
 
 
  Teksture: UV-koordinate, vzorčevalnik, teksturirana tla in predmeti	1	 
@@ -106,11 +109,6 @@ git push    -Pošlje shranjene commite na GitHub.
 Osnovna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učinka (npr. gamma korekcija, tone mapping, …)	1 za vsakega	 
 Napredna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učinka (npr. bloom, globinska ostrina, konture, …)	2 za vsakega	 
 
-PBR materiali: napredni osvetlitveni modeli (kovinskost in hrapavost, npr. iz glTF)	2	 
-Sence s senčnimi preslikavami (shadow mapping) in mehkimi robovi (PCF) za vsaj eno luč	3 - 4	odvisno od dodelanosti
-
-	 
-
 Preslikava paralakse (parallax mapping)	2	 
 Preslikava obzorja (horizon mapping)	2	 
 Napredne animacije: avtomat stanj, mešanje …	2	 
@@ -118,7 +116,7 @@ Animiran senčilnik	2
 Ambientno zastiranje v prostoru zaslona (Screen Space Ambient Occlusion)	3	 
 Preslikava okolja (environment mapping)	3 - 4	odvisno od implementacije
 Glajenje robov (Antialiasing)	3	 
-Metanje žarkov (raycasting): izbiranje z miško, streljanje z žarki, preverjanje vidnosti	1	 
+	 
 Nalepke (decals)	3	 
 Odloženo upodabljanje	5	 
 Upodabljanje na več platnih	2	 	
@@ -134,6 +132,7 @@ Upodabljanje na več platnih	2
  Cilj igre – poraz	Možen poraz ali ponoven poskus (življenja, časovna omejitev, padec, ponovni zagon)	1
  Osvetlitev po Phongovem ali Blinn-Phongovem modelu: ambientna, razpršitvena in zrcalna komponenta	2	Če kombinirate več modelov osvetlitve, se točke posameznih modelov seštejejo (vendar le enkrat, torej če imate dve različni implementaciji Phonga, še vedno dobite zgolj 2 točki) 2
  Osvetlitev po Lambertovem modelu: ambientna in difuzna komponenta	1
+ Metanje žarkov (raycasting): izbiranje z miško, streljanje z žarki, preverjanje vidnosti	1
 
 
 

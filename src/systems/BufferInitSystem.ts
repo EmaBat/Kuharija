@@ -66,8 +66,8 @@ function _createMeshBuffer(state: RenderState, entity: Entity) {
             // This could cause an error
             // if primitive.indices.byteLength is not a multiple of 4
             primitive.indexBuffer = state.device.createBuffer({
-                size: primitive.indices.byteLength,
-                usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.INDEX
+                size: Math.ceil(primitive.indices.byteLength / 4) * 4,
+                usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.INDEX,
             });
         
             if (primitive.skinVertices) {

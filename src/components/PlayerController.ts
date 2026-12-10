@@ -5,7 +5,7 @@ import type { Component } from "../Component.ts";
 export class PlayerController implements Component {
     constructor(
         public speed: number = 3,
-        public halfWidth: number = 0.2,
-        public halfDepth: number = 0.2,
+        public halfWidth: number = 0.5,
+        public halfDepth: number = 0.5,
     ) {}
 }

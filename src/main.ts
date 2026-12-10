@@ -111,7 +111,55 @@ if (!player) {
 }
 
 player.addComponent(new PlayerController(3));
-const playerMesh = scene.getEntityByName("Valj");
+//const playerMesh = scene.getEntityByName("Valj");
+
+
+
+//===============ČAROVNICA==============
+const witchParser = new GLTFParser();
+const witchResponse = await fetch("data/witch.glb");
+
+if (!witchResponse.ok) {
+    throw new Error(`Čarovnice ni mogoče naložiti (${witchResponse.status}).`);
+}
+
+const witchBuffer = await witchResponse.arrayBuffer();
+await witchParser.setBinary(new Uint8Array(witchBuffer));
+
+const witchScene = await witchParser.parseScene(0);
+if (!witchScene) {
+    
+    throw new Error("Datoteka witch.glb nima scene.");
+}
+const witchParts = witchScene.entities;
+
+const witchModel = new Entity();
+witchModel.name = "Carovnica";
+witchModel.parent = player;
+
+const witchTransform = new Transform(TransformType.Free);
+witchTransform.rotation = quat.fromEuler(quat.create(), 0, 180, 0);
+witchTransform.scale = vec3.fromValues(1.77, 1.77, 1.77);
+witchModel.addComponent(witchTransform);
+scene.addEntity(witchModel);
+
+for (const part of witchParts) {
+    if (!part.parent) {
+        part.parent = witchModel;
+    }
+    scene.addEntity(part);
+}
+
+const cylinderMesh = scene.getEntityByName("Valj");
+if (cylinderMesh) {
+    cylinderMesh.visible = false;
+}
+
+function setWitchVisible(visible: boolean) {
+    for (const part of witchParts) {
+        part.visible = visible;
+    }
+}
 
 //======== Test point light =======//
 /*const point = new Entity();
@@ -467,7 +515,8 @@ function restartIgre(){
     }
     gameMode = GameMode.NORMAL;
 
-    if(playerMesh){playerMesh.visible = true;}
+    //if(playerMesh){playerMesh.visible = true;}
+    setWitchVisible(true);
     omaraSpotLight.enabled = false;
 
     osveziInventar();
@@ -1030,7 +1079,8 @@ function update(timestamp: number) {
 
              //men se zdi 1.5 kr okej
                 gameMode = GameMode.INTERACTION_OMARA;
-                if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
+                //if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
+                setWitchVisible(false);
                 omaraSpotLight.enabled = true;
                 console.log("Vstop v INTERACTION_OMARA!");
                 cameraTransform.transformType = TransformType.LookAt; //"kamero zelimo usmeriti proti doloceni tocki"
@@ -1041,7 +1091,8 @@ function update(timestamp: number) {
                 cameraTransform.up = vec3.fromValues(0, 1, 0);
             }else if(distance_lonec < 2){ //ali pa ustopimo v pogled na lonec
                 gameMode = GameMode.INTERACTION_LONEC;
-                if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
+                //if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
+                setWitchVisible(false);
                 console.log("Vstop v INTERACTION_LONEC!");
                 cameraTransform.transformType = TransformType.LookAt; //"kamero zelimo usmeriti proti doloceni tocki"
                 //                                                  kamera:       gor/dol             blizu/dalec
@@ -1054,7 +1105,8 @@ function update(timestamp: number) {
         }else{
             prikazRecepta.style.display = "none";
             gameMode = GameMode.NORMAL;
-            if(playerMesh){playerMesh.visible=true;} //playerja naj SE vidi, if je samo zato ker je lahko playerMesh==NULL
+            //if(playerMesh){playerMesh.visible=true;} //playerja naj SE vidi, if je samo zato ker je lahko playerMesh==NULL
+            setWitchVisible(true);
             omaraSpotLight.enabled = false;
             console.log("vrnitev v NORMAL!");
         }
