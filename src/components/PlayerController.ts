@@ -18,7 +18,7 @@ export class PlayerController implements Component {
 
     // Valji modela witch.glb pri povečavi 1,77. Prvi valj določa oporo nog.
     bodyColliders: BodyCollider[] = [
-        { name: "noge",   minY: 0,     maxY: 0.442, radius: 0.218 },
+        { name: "noge",   minY: 0,     maxY: 0.442, radius: 0.198 },
         { name: "obleka", minY: 0.442, maxY: 0.990, radius: 0.533 },
         { name: "trup",   minY: 0.990, maxY: 1.350, radius: 0.449 },
         { name: "glava",  minY: 1.350, maxY: 1.570, radius: 0.526 },

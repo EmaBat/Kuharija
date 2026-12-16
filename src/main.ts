@@ -1177,6 +1177,7 @@ function update(timestamp: number) {
         return true;
     });
 
+    computeTransforms(scene); // Med pristankom se lahko vključi collider piramide.
     // Odprt inventar blokira tipke, gravitacija pa ostane aktivna.
     if (gameMode === GameMode.NORMAL && cameraEntity && celotenInventar.style.display !== "none") {
         movePlayer(scene, input, dt, cameraEntity, jump, groundHeight, false);
@@ -1190,8 +1191,10 @@ function update(timestamp: number) {
     ) {
         followPlayer(cameraEntity, player, orbitCamera);
 
-        const prejsnjiZ = playerTransform.location[2];
+        const predPremikom = vec3.clone(playerTransform.location);
+        const prejsnjiZ = predPremikom[2];
         movePlayer(scene, input, dt, cameraEntity, jump, groundHeight);
+        meti.kick(predPremikom, playerTransform.location, dt, playerController.bodyColliders[0].radius);
         for (let i = 0; i < 9; i++) {
             if (input.justPressed("Digit" + (i + 1))) {
                 oznaci(i);
