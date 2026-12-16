@@ -33,6 +33,8 @@ import { Collider } from "./components/Collider.ts";
 
 //dodano za luci
 import { Light, LightType } from "./components/Light.ts"
+//za metanje objektov
+import { createThrows } from "./systems/ThrowSystem.ts";
 
 // ------ Create sample scene ------ //
 const gltfParser = new GLTFParser();
@@ -397,6 +399,16 @@ const orbitCamera = new OrbitCameraController(canvas);
 
 const renderState = new RenderState(gpuDevice, canvas);
 
+const omara = [
+    ["krogla1", "krogla2", "piramida1"],
+    ["kocka1", "kocka2", "krogla3"],
+    ["krogla4", "piramida2", "piramida3"]
+];
+
+const meti = createThrows(scene, player, lonec, omara);
+
+createBuffers(renderState, scene);
+
 
 // ------ Create and write all buffers ------ //
 
@@ -498,6 +510,8 @@ function preveriKonecIgre() {
 }
 */
 function restartIgre(){
+    meti.reset();
+    oznaci(0);
     sestavineVLoncu.length = 0;
     sestavine.length = 0;
     stevecSestavin = 0;
@@ -870,12 +884,13 @@ function prikaziSporocilo(besedilo: string, trajanje = 2000) {
 // ------ Start game loop ------ //
 
 //definicija matrike predmetov v omari, trenutno 3x3:
+/*
 const omara = [
     ["krogla1", "krogla2", "piramida1"],
     ["kocka1", "kocka2", "krogla3"],
     ["krogla4", "piramida2", "piramida3"]
 ];
-
+*/
 type Recept = {
     ime: string;
     sestavine: string[];
@@ -1025,6 +1040,21 @@ osveziStranRecepta();
 const sestavine: string[] = [];
 const sestavineVLoncu: string[] = [];
 
+let izbrano = 0;
+
+function oznaci(i: number) {
+    izbrano = i;
+
+    for (const seznam of [inventar, celotenInventar]) {
+        Array.from(seznam.children).forEach((el, j) => {
+            (el as HTMLElement).style.outline =
+                j === i ? "3px solid gold" : "";
+        });
+    }
+}
+
+oznaci(0);
+
 let lastTime = performance.now();
 function update(timestamp: number) {
     if(!scene || konecIgre){return;}
@@ -1068,6 +1098,21 @@ function update(timestamp: number) {
     animateScene(scene, dt);
     computeTransforms(scene);
 
+    meti.update(dt, ime => {
+        if (
+            ogenjPrizganOb !== null ||
+            sestavineVLoncu.includes(ime)
+        ) {
+            return false;
+        }
+
+        sestavineVLoncu.push(ime);
+
+        prikaziSporocilo(ime + " je v loncu!");
+
+        return true;
+    });
+
     if (
         cameraEntity &&
         player &&
@@ -1079,6 +1124,46 @@ function update(timestamp: number) {
 
         const prejsnjiZ = playerTransform.location[2];
         movePlayer(scene, input, dt, cameraEntity);
+        for (let i = 0; i < 9; i++) {
+            if (input.justPressed("Digit" + (i + 1))) {
+                oznaci(i);
+            }
+        }
+
+        if (input.justPressed("KeyR")) {
+            const ime = meti.pickup(playerTransform.location);
+            if (ime) {
+                sestavine.push(ime);
+                stevecSestavin = sestavine.length;
+                oznaci(stevecSestavin - 1);
+                osveziInventar();
+            } else {
+                prikaziSporocilo("Približaj se predmetu in počakaj, da se ustavi.");
+            }
+        }
+
+        if (input.justPressed("KeyQ")) {
+            // PlayerMovementSystem obrača lokalno os -Z v smer pogleda igralke.
+            const smerMeta = vec3.transformQuat(
+                vec3.create(), [0, 0, -1], playerTransform.rotation
+            );
+            const ime = sestavine[izbrano];
+
+            if (!ime) {
+                prikaziSporocilo("Izbrano polje je prazno.");
+            }
+            else if (meti.launch(
+                ime,
+                playerTransform.location,
+                smerMeta
+            )) {
+                sestavine.splice(izbrano, 1);
+                stevecSestavin = sestavine.length;
+                osveziInventar();
+            } else {
+                prikaziSporocilo("Pred tabo ni dovolj prostora za met.");
+            }
+        }
         const trenutniZ = playerTransform.location[2];
 
         if (zacetekMerjenja === null && prejsnjiZ > pragZ && trenutniZ <= pragZ) {
@@ -1290,7 +1375,9 @@ function update(timestamp: number) {
                     //ker imamo ix stolpca in vrstice tocno vemo katera sestavina je izbrana
                     const ime = omara[vrstica][stolpec];
                     //dodale sem se da iste sestavine ne more vec pobrati ce je ze v loncu!!
-                    if(!sestavine.includes(ime) && !sestavineVLoncu.includes(ime)){
+                    if (meti.active(ime)) {
+                        prikaziSporocilo("Predmet je že zunaj omare. Ko se ustavi, ga poberi z R.");
+                    } else if (!sestavine.includes(ime) && !sestavineVLoncu.includes(ime)) {
                         sestavine.push(ime); //nocemo da se sestavine podvajajo
                         posodobiSeznam(ime);
                     } else {

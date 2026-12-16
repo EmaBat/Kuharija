@@ -60,26 +60,26 @@ git push    -Pošlje shranjene commite na GitHub.
  - gumb za: "I GIVE UPPP"
 
 
- TODO GLEDE NA KRITERIJ:
+ **TODO GLEDE NA KRITERIJ:**
 
- +2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije)
+*BASIC STUFF*
+ +2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije) -EMA
 
  +1 Ključi in vrata	Določen ključ odpre določena vrata (maybe določen ključ odpre neko omaro - da dobiš več sestavin); vrata se premaknejo ali zavrtijo in sprostijo prehod
 
  +1 Potiskanje predmetov	Škatle upoštevajo trke s svetom; z njimi igralec doseže višje mesto (nbaprimer polico ki je visoko na steni) ali obremeni pritisno ploščo
 
- +1 Pogovor z osebkom	Dialog z izbirami ali naloga, ki vpliva na potek igre (npr. odklene novo območje) - npc's ki pridejo naročar hrano. lahko če izpolniš njihov quest ti dajo dodaten recept
-
+ +1 Pogovor z osebkom	Dialog z izbirami ali naloga, ki vpliva na potek igre (npr. odklene novo območje) - npc's ki pridejo naročar hrano. lahko če izpolniš njihov quest ti dajo dodaten recepta
 
  +1 Pobiranje predmetov	Predmeti ob dotiku izginejo in spremenijo stanje (za nas naprimer ko vzamemo jajce iz stojala izgine tisto jajce pač - oziroma kirakoli hrana pač bo) (točke, življenja, inventar), ki je prikazano igralcu
 
  +1 Pasti in nevarnosti	Bodice, lava ali padajoče ploščadi igralcu vzamejo življenje ali ga vrnejo na kontrolno točko (Lahko naredimo da te oggenj poškoduje če greš po njem)
 
- +1 Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje (to smo rekle da lahko damo kot skills ki jih lahko unlockaš - šprint, letenje, dash,...)
- +3 Umetna inteligenca nasprotnikov	Končni avtomat in iskanje poti (A* po mreži ali navigacijski mreži)	lahko naredimo pathfinding za npc's ki naročajo hrano
+
+ +3 Umetna inteligenca nasprotnikov	Končni avtomat in iskanje poti (A* po mreži ali navigacijski mreži)	lahko naredimo pathfinding za npc's ki naročajo hrano - VIDA
 
 
- FIZIKA:
+ *FIZIKA:*
  
 
 
@@ -87,19 +87,22 @@ git push    -Pošlje shranjene commite na GitHub.
 
  +4 Napredna fizika (npr. kompleksni sistemi sil, poligonsko zaznavanje trkov)????? nevem če se nam da ampak lahko		
 
- STRUKTURA IGRE:
+ *STRUKTURA IGRE:*
  +2 Vmesnik in zvok	HUD (življenja, točke, čas ali inventar) – NE HTML, meniji (začetni zaslon z navodili, pavza, konec igre) in zvočni učinki
+
+ Zvok - LEA
 
  +1 Več stopenj	Stopnje opisane v podatkovnih datotekah (npr. JSON), s shranjevanjem napredka
 
- GRAFIKA:
+ *GRAFIKA:*
  +2 Sistem delcev (ogenj, dim, iskre, eksplozije), posodabljanje v računskem senčilniku 
- +1 Globinska megla
- +1 Več vrst luči (usmerjena, točkovne, reflektor), vsaj 4 hkrati
+ +1 Globinska megla - preden prideš do kotla je v megli in potem se megla razblini ko prideš do njega. 
+
+
  +1-3 Preslikava normal (normal mapping)	odvisno od implementacije (objektni ali tangentni prostor)
  +2 PBR materiali: napredni osvetlitveni modeli (kovinskost in hrapavost, npr. iz glTF) -  Lahko naredimo kovinski kotel
  	 
- +3 - 4	odvisno od dodelanosti Sence s senčnimi preslikavami (shadow mapping) in mehkimi robovi (PCF) za vsaj eno luč	
+ +3 - 4	odvisno od dodelanosti Sence s senčnimi preslikavami (shadow mapping) in mehkimi robovi (PCF) za vsaj eno luč	- LEA
 
 
  Teksture: UV-koordinate, vzorčevalnik, teksturirana tla in predmeti	1	 
@@ -109,7 +112,7 @@ Osnovna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učink
 Napredna naknadna obdelava (postprocessing) z izrisom v teksturo, vsaj dva učinka (npr. bloom, globinska ostrina, konture, …)	2 za vsakega	 
 
 Preslikava paralakse (parallax mapping)	2	 
-Preslikava obzorja (horizon mapping)	2	 
+Preslikava obzorja (horizon mapping)	2	
 Napredne animacije: avtomat stanj, mešanje …	2	 
 Animiran senčilnik	2	 
 Ambientno zastiranje v prostoru zaslona (Screen Space Ambient Occlusion)	3	 
@@ -122,7 +125,7 @@ Upodabljanje na več platnih	2
 	
  
 
-ŽE NAREJENO GLEDE NA KRIERIJ: (13?? Maybe nevem kako bojo šteli kaj je dobra implementacija in kaj slaba)
+**ŽE NAREJENO GLEDE NA KRIERIJ:** (14?? Maybe nevem kako bojo šteli kaj je dobra implementacija in kaj slaba)
  Interakcija	Premikanje igralca po 3D prostoru s tipkovnico in miško, neodvisno od hitrosti sličic	1
  Uporaba predmetov iz inventarja	Pobrani predmet se kasneje namensko uporabi (svetilka, bomba, orodje)	1
  Zaznavanje trkov z ovirami in odziv: igralec ne prehaja skozi stene	1 - 3	odvisno od izbrane implementacije
@@ -133,10 +136,12 @@ Upodabljanje na več platnih	2
  Osvetlitev po Lambertovem modelu: ambientna in difuzna komponenta	1
  Metanje žarkov (raycasting): izbiranje z miško, streljanje z žarki, preverjanje vidnosti	1
   +1 Težnost in skakanje: padanje, pristanek na tleh, skok le s tal	
+   +1 Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje (to smo rekle da lahko damo kot skills ki jih lahko unlockaš - šprint, letenje, dash,...)
+    +1 Več vrst luči (usmerjena, točkovne, reflektor), vsaj 4 hkrati
 
 
 
- VPRAŠLJIVO ČE BI SE DALO ZA NAŠO IGRCO:
+ **VPRAŠLJIVO ČE BI SE DALO ZA NAŠO IGRCO:**
  Nasprotniki	Nasprotniki patruljirajo ali sledijo igralcu in mu jemljejo življenja; igralec jih lahko premaga	2
  Stikala in uganke	Stikala ali pritisne plošče spremenijo svet (odprejo prehod, premaknejo predmet); uganka zahteva pravilno zaporedje ali kombinacijo	2
 
