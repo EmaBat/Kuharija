@@ -1,3 +1,5 @@
+import {loadLevels, type Recept} from "./systems/Levels.ts";
+import {createTrail} from "./systems/Trail.ts";
 import { RenderState } from "./RenderState.ts";
 import { updateBuffers } from "./systems/BufferUpdateSystem.ts";
 import { prepareRendering } from "./systems/PrepareRenderSystem.ts";
@@ -19,7 +21,7 @@ import { Entity } from "./Entity.ts";
 //dodano za premikanje
 import { Input } from "./Input.ts";
 import { PlayerController } from "./components/PlayerController.ts";
-import { movePlayer } from "./systems/PlayerMovementSystem.ts";
+import { movePlayer, newJumpState } from "./systems/PlayerMovementSystem.ts";
 
 //dodano za kamero da sledi carovnici in lahko krozi okoli nje
 import {
@@ -339,10 +341,7 @@ playerTransform.location = vec3.clone(zacetniPolozaj);
 
 //za skoke
 const groundHeight = zacetniPolozaj[1];
-const gravity = 15;
-const jumpSpeed = 5;
-let verticalVelocity = 0;
-let jumpsUsed = 0;
+let jump = newJumpState();
 
 
 /*
@@ -407,7 +406,7 @@ const omara = [
 
 const meti = createThrows(scene, player, lonec, omara);
 
-createBuffers(renderState, scene);
+const trail = await createTrail(scene);
 
 
 // ------ Create and write all buffers ------ //
@@ -491,7 +490,7 @@ function preveriKonecIgre() {
         konecIgre = true;
 
         const porabljeneSekunde = (performance.now() - zacetekMerjenja) / 1000;
-        const casovnaKazen = Math.floor(Math.max(0, porabljeneSekunde - 60) / 5);
+        const casovnaKazen = tutorial() ? 0 : Math.floor(Math.max(0, porabljeneSekunde - 60) / 5);
         const koncniScore = Math.max(0, score - casovnaKazen);
         const ocenaNatancnosti = (score / recept.length) * 100;
 
@@ -510,6 +509,7 @@ function preveriKonecIgre() {
 }
 */
 function restartIgre(){
+    cancelAnimationFrame(frame);
     meti.reset();
     oznaci(0);
     sestavineVLoncu.length = 0;
@@ -534,12 +534,7 @@ function restartIgre(){
 
     if (playerTransform) {
         playerTransform.location = vec3.clone(zacetniPolozaj);
-        verticalVelocity = 0;
-        if (playerTransform) {
-            playerTransform.location = vec3.clone(zacetniPolozaj);
-            verticalVelocity = 0;
-            jumpsUsed = 0;
-        }
+        jump = newJumpState();
     }
     gameMode = GameMode.NORMAL;
 
@@ -552,7 +547,7 @@ function restartIgre(){
     gumbRestart.style.display = "none";
 
     lastTime = performance.now();
-    requestAnimationFrame(update);
+    frame = requestAnimationFrame(update);
 
     console.log("Nova igra!");
 }
@@ -574,7 +569,7 @@ document.body.appendChild(gumbRestart);
 
 //restart igre eventListener
 gumbRestart.addEventListener("click", () => {
-    restartIgre();
+    startLevel(currentLevel);
 });
 
 
@@ -638,6 +633,7 @@ gumbPrizgi.addEventListener("click", () => {
         return;
     }
 
+    if(tutorial() && needed().length) return;
     if (sestavineVLoncu.length === 0) {
         prikaziSporocilo("Najprej dodaj sestavino v lonec.");
         return;
@@ -705,6 +701,14 @@ prikazRezultata.append(
 );
 document.body.appendChild(prikazRezultata);
 
+const outcome=document.createElement("div");
+outcome.className="outcome";
+const onward=document.createElement("button");
+onward.className="igralni-gumb";
+onward.textContent="Naslednja stopnja →";
+prikazRezultata.insertBefore(outcome,gumbRestart);
+prikazRezultata.append(onward);
+
 function pokaziRezultatJedi(casKuhanjaSekunde: number) {
     const ocena = oceniJed(
         sestavineVLoncu,
@@ -712,6 +716,13 @@ function pokaziRezultatJedi(casKuhanjaSekunde: number) {
         casKuhanjaSekunde,
     );
 
+    levels.finish(currentLevel,ocena.zvezdice);
+    guide.hidden=true;
+    const next=currentLevel+1;
+    outcome.textContent=(levels.stopnje[next] ? "Na voljo je stopnja "+next+"." : "Odigral/a si vse stopnje!")+
+        (levels.saved()?"":" Napredka ni mogoče shraniti v brskalnik.");
+    onward.hidden=!levels.unlocked(next);
+    onward.onclick=()=>startLevel(next);
     naslovJedi.textContent = ocena.ime;
     prikazZvezdic.textContent =
         "★".repeat(ocena.zvezdice) + "☆".repeat(5 - ocena.zvezdice);
@@ -761,6 +772,7 @@ function dodajVLonec(i: number) {
         return;
     }
 
+    if(ogenjPrizganOb!==null) return;
     sestavineVLoncu.push(sestavine[i]);
     sestavine.splice(i, 1);
     stevecSestavin--;
@@ -798,6 +810,7 @@ for(let i = 0; i < 5; i++){
     polje.style.justifyContent = "center";
     //prepoznavanje klika na inventar
     polje.addEventListener("click", () => {
+        oznaci(i);
         dodajVLonec(i);
     });
 
@@ -830,6 +843,7 @@ for(let i = 0; i < 3*3; i++){
     polje.style.display = "flex";
     polje.style.alignItems = "center";
     polje.style.justifyContent = "center";
+    polje.onclick=()=>{oznaci(i); dodajVLonec(i)};
     celotenInventar.appendChild(polje);
 }
 
@@ -891,33 +905,114 @@ const omara = [
     ["krogla4", "piramida2", "piramida3"]
 ];
 */
-type Recept = {
-    ime: string;
-    sestavine: string[];
-    casKuhanjaSekunde: number;
-};
-//seznam receptov - dodaš kolko češ
-const recepti: Recept[] = [
-    {
-        ime: "Čarovniška juha",
-        sestavine: ["kocka2", "piramida1", "krogla1"],
-        casKuhanjaSekunde: 3,
-    },
-    {
-        ime: "Tri piramide",
-        sestavine: ["piramida1", "piramida2", "piramida3"],
-        casKuhanjaSekunde: 5,
-    },
-    {
-        ime: "Čarovniška Enolončnica",
-        sestavine: [
-            "krogla1", "krogla2", "piramida1",
-            "kocka1", "kocka2", "krogla3",
-            "krogla4", "piramida2", "piramida3",
-        ],
-        casKuhanjaSekunde: 9,
-    },
-];
+const levels = await loadLevels(omara.flat());
+const menuRoot=document.getElementById("levels")!;
+const guide=document.getElementById("guide")!;
+const homeButton=document.getElementById("home")!;
+let currentLevel=0;
+let recepti: Recept[]=levels.recipes(0);
+let readBook=false;
+let frame=0;
+const tutorial=()=>currentLevel===0;
+const needed=()=>recepti[0].sestavine.filter(id=>!sestavineVLoncu.includes(id));
+const missing=()=>needed().filter(id=>!sestavine.includes(id));
+function label(id:string) {
+    const index=omara.flat().indexOf(id);
+    return id + " (" + (Math.floor(index/3)+1) + ". vrsta, " + (index%3+1) + ". stolpec)";
+}
+function showMenu() {
+    cancelAnimationFrame(frame);
+    konecIgre=true;
+    guide.hidden=homeButton.hidden=true;
+    levels.menu(menuRoot, startLevel);
+}
+function startLevel(i:number) {
+    if(!levels.unlocked(i)) return;
+    currentLevel=i;
+    recepti=levels.recipes(i);
+    stranRecepta=0;
+    readBook=false;
+    osveziStranRecepta();
+    prikazRecepta.classList.toggle("tour",tutorial());
+    menuRoot.hidden=true;
+    homeButton.hidden=false;
+    guide.hidden=false;
+    if(!inventar.isConnected) document.body.appendChild(inventar);
+    sporocilo.style.display="none";
+    input.endFrame();
+    orbitCamera.yaw=0;
+    orbitCamera.pitch=.4;
+    if(playerTransform) playerTransform.rotation=quat.create();
+    restartIgre();
+}
+function help(title:string, text:string) {
+    const tag=guide.firstElementChild!, body=guide.lastElementChild!;
+    if(tag.textContent!==title) tag.textContent=title;
+    if(body.textContent!==text) body.textContent=text;
+}
+
+function guidePlayer(pos:vec3, time:number) {
+    const book=receptTransform.location, shelf=omaraTransform.location, pot=lonecTransform!.location;
+    const dist=(q:vec3)=>Math.hypot(pos[0]-q[0],pos[2]-q[2]);
+    const recipe=recepti[0], seconds=recipe.casKuhanjaSekunde;
+    const lit=ogenjPrizganOb!==null;
+    const atPot=gameMode===GameMode.INTERACTION_LONEC;
+    const ready=needed().length===0;
+    let goal:vec3|null=null;
+    const above=!jump.grounded;
+    function near(q:vec3,r:number) { return !above && dist(q)<r; }
+    const inBook=gameMode===GameMode.INTERACTION_RECEPT;
+    const inShelf=gameMode===GameMode.INTERACTION_OMARA;
+    const big=celotenInventar.style.display!=="none";
+    gumbPrizgi.classList.toggle("hinted",tutorial() && ready && !lit);
+    gumbUgasni.classList.toggle("hinted",tutorial() && lit);
+    if(big) help("Inventar","S tipko E zapri inventar.");
+    else if(!tutorial()) {
+        const action=inBook||inShelf||atPot ? (lit?"Ogenj gori. Ugasni ga ob pravem času.":"Enter · Nazaj v kuhinjo") :
+            near(book,1.5)?"Enter · Odpri knjigo":near(shelf,1.5)?"Enter · Odpri omaro":near(pot,2)?"Enter · Odpri lonec":
+            "V knjigi izberi eno jed in jo skuhaj.  E · Inventar  /  Q · Met  /  R · Poberi";
+        help("Stopnja "+currentLevel+" · "+levels.stopnje[currentLevel].ime,action);
+    } else if(inBook) {
+        help("1 / 4   ·   "+recipe.ime,"Na seznamu so sestavine v vrstnem redu dodajanja. Zapomni si čas kuhanja ("+seconds+" s). Pritisni Enter, da zapreš knjigo.");
+    } else if(inShelf) {
+        const left=missing();
+        help("2 / 4   ·   Omara",left.length?
+            "Klikni sestavine za jed »"+recipe.ime+"«. Potrebuješ še "+left.map(label).join(", ")+"."
+            :"Vse imaš! Pritisni Enter in sledi pikicam do lonca.");
+    } else if(atPot) {
+        if(lit) help("4 / 4   ·   Ogenj gori","Po "+seconds+" s sama klikni »Ugasni ogenj«. Timer meri čas ločeno in ognja ne ugasne.");
+        else if(ready) help("4 / 4   ·   Kuhanje","»Prižgi ogenj« začne kuhanje. Po "+seconds+" s klikni »Ugasni ogenj«. Timer lahko zaženeš, ustaviš in ponastaviš. Je le pripomoček.");
+        else help("3 / 4   ·   Lonec","Klikni sestavine spodaj po vrsti ("+needed().join(" → ")+"). Za met s Q se z Enter vrni v kuhinjo.");
+    } else if(!readBook) {
+        goal=book;
+        help("1 / 4   ·   Knjiga receptov",near(book,1.5)?"Pritisni Enter, da odpreš knjigo receptov.":
+            "Skuhaj jed »"+recipe.ime+"« po receptu. S tipkami W A S D sledi zlatim pikicam do knjige. Kamero obračaš z vlečenjem miške.");
+    } else if(missing().length) {
+        const outside=missing().find(id=>meti.active(id));
+        if(outside) {
+            goal=meti.position(outside) ?? null;
+            help("3 / 4   ·   Zgrešen met",goal && dist(goal)<1.7?"Ko se predmet ustavi, ga poberi z R.":"Sledi pikicam do sestavine "+outside+" in jo poberi z R.");
+        } else {
+            goal=shelf;
+            help("2 / 4   ·   Omara",near(shelf,1.5)?"Pritisni Enter, da odpreš omaro.":"Sledi pikicam do omare. Poišči "+missing().join(", ")+".");
+        }
+    } else {
+        goal=pot;
+        help("3 / 4   ·   Lonec",near(pot,2)? "Pritisni Enter za pogled lonca. Sestavine lahko dodaš s klikom." :
+            ready?"Vse je v loncu! Sledi pikicam, da prižgeš ogenj.":
+            "Sledi pikicam. Izberi sestavino s številko in jo s Q vrzi proti loncu z razdalje približno 4 enot (zdaj "+dist(pot).toFixed(1)+"). Lahko tudi pristopiš in jo dodaš s klikom.");
+    }
+    // Pot izza omare naj najprej vodi okoli njenega roba.
+    if(goal===pot && pos[2]<shelf[2]+.65 && pos[0]>shelf[0]-1.05) {
+        const right=pos[0]>shelf[0];
+        if(pos[2]<shelf[2]-.5 && Math.abs(pos[0]-shelf[0])<1.07) {
+            goal=vec3.fromValues(shelf[0]+(right?1.18:-1.18),0,shelf[2]-.7);
+        } else {
+            goal=vec3.fromValues(shelf[0]+(right?1.16:-1.16),0,shelf[2]+1.65);
+        }
+    }
+    trail(pos,goal,time);
+}
 
 function oceniJed(
     sestavineJedi: string[],
@@ -950,7 +1045,7 @@ function oceniJed(
     }
 
     const moznihTock = recept ? recept.sestavine.length + 2 : 0;
-    const casovnaKazen = Math.floor(Math.max(0, casPriprave - 60) / 5);
+    const casovnaKazen = tutorial() ? 0 : Math.floor(Math.max(0, casPriprave - 60) / 5);
     const rezultat = Math.max(
         0,
         tockeZaVrstniRed + tockeZaKuhanje - casovnaKazen,
@@ -1005,6 +1100,7 @@ function osveziStranRecepta() {
         seznamRecepta.appendChild(vrstica);
     }
 
+    vrsticaListanja.style.display=recepti.length>1?"flex":"none";
     stevilkaStrani.textContent = ` ${stranRecepta + 1} / ${recepti.length} `;
     gumbNazaj.disabled = stranRecepta === 0;
     gumbNaprej.disabled = stranRecepta === recepti.length - 1;
@@ -1057,48 +1153,16 @@ oznaci(0);
 
 let lastTime = performance.now();
 function update(timestamp: number) {
-    if(!scene || konecIgre){return;}
+    if(!scene || pausedAt !== null || konecIgre || !menuRoot.hidden){return;}
 
 //dodano za premikanje (omejiš velik preskok po daljši prekinitvi izrisovanja)
-    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((timestamp - lastTime) / 1000, 0.05));
     lastTime = timestamp;
-
-    if (gameMode === GameMode.NORMAL && playerTransform) {
-        const [x, y, z] = playerTransform.location;
-        const onGround = y <= groundHeight && verticalVelocity === 0;
-        const jumpRequested =
-            dt > 0 &&
-            celotenInventar.style.display === "none" &&
-            input.justPressed("Space");
-
-        const canDoubleJump =
-            !onGround &&
-            playerController.doubleJumpEnabled &&
-            jumpsUsed === 1;
-
-        if (jumpRequested && (onGround || canDoubleJump)) {
-            verticalVelocity = jumpSpeed;
-            jumpsUsed += 1;
-        }
-
-        if (!onGround || verticalVelocity > 0) {
-            const nextY = y + verticalVelocity * dt - 0.5 * gravity * dt * dt;
-            verticalVelocity -= gravity * dt;
-
-            if (nextY <= groundHeight) {
-                playerTransform.location = vec3.fromValues(x, groundHeight, z);
-                verticalVelocity = 0;
-                jumpsUsed = 0
-            } else {
-                playerTransform.location = vec3.fromValues(x, nextY, z);
-            }
-        }
-    }
 
     animateScene(scene, dt);
     computeTransforms(scene);
 
-    meti.update(dt, ime => {
+    meti.update(dt, (ime:string) => {
         if (
             ogenjPrizganOb !== null ||
             sestavineVLoncu.includes(ime)
@@ -1113,6 +1177,10 @@ function update(timestamp: number) {
         return true;
     });
 
+    // Odprt inventar blokira tipke, gravitacija pa ostane aktivna.
+    if (gameMode === GameMode.NORMAL && cameraEntity && celotenInventar.style.display !== "none") {
+        movePlayer(scene, input, dt, cameraEntity, jump, groundHeight, false);
+    }
     if (
         cameraEntity &&
         player &&
@@ -1123,7 +1191,7 @@ function update(timestamp: number) {
         followPlayer(cameraEntity, player, orbitCamera);
 
         const prejsnjiZ = playerTransform.location[2];
-        movePlayer(scene, input, dt, cameraEntity);
+        movePlayer(scene, input, dt, cameraEntity, jump, groundHeight);
         for (let i = 0; i < 9; i++) {
             if (input.justPressed("Digit" + (i + 1))) {
                 oznaci(i);
@@ -1159,6 +1227,7 @@ function update(timestamp: number) {
             )) {
                 sestavine.splice(izbrano, 1);
                 stevecSestavin = sestavine.length;
+                oznaci(Math.max(0, Math.min(izbrano, stevecSestavin-1)));
                 osveziInventar();
             } else {
                 prikaziSporocilo("Pred tabo ni dovolj prostora za met.");
@@ -1180,10 +1249,10 @@ function update(timestamp: number) {
 
     //ce "Enter" preverimo ali je igralec dovol blizu kocke
     if (
-    input.justPressed("Enter") &&
+    input.justPressed("Enter") && celotenInventar.style.display==="none" &&
     cameraTransform &&
     playerTransform &&
-    playerTransform.location[1] <= groundHeight &&
+    jump.grounded &&
     cubeTransform &&
     lonecTransform &&
     zacetekMerjenja !== null &&
@@ -1215,7 +1284,7 @@ function update(timestamp: number) {
                 gameMode = GameMode.INTERACTION_RECEPT;
                 prikazRecepta.style.display = "block";
             } 
-            else if (distance < 1.5) {
+            else if (distance < 1.5 && (!tutorial() || readBook)) {
 
              //men se zdi 1.5 kr okej
                 gameMode = GameMode.INTERACTION_OMARA;
@@ -1229,7 +1298,7 @@ function update(timestamp: number) {
                 cameraTransform.location = vec3.fromValues(cubePosition[0], cubePosition[1] + 0.75, cubePosition[2]+5);//doloci kje se kamera nahaja
                 cameraTransform.target = vec3.fromValues(cubePosition[0], cubePosition[1] + 0.75, cubePosition[2]);
                 cameraTransform.up = vec3.fromValues(0, 1, 0);
-            }else if(distance_lonec < 2){ //ali pa ustopimo v pogled na lonec
+            }else if(distance_lonec < 2 && (!tutorial() || (readBook && !missing().length))){ //ali pa ustopimo v pogled na lonec
                 gameMode = GameMode.INTERACTION_LONEC;
                 //if(playerMesh){playerMesh.visible=false;} //playerja naj se NE vidi, if je samo zato ker je lahko playerMesh==NULL
                 setWitchVisible(false);
@@ -1243,6 +1312,7 @@ function update(timestamp: number) {
                 console.log("predalec od kocke!");
             }
         }else{
+            if(gameMode===GameMode.INTERACTION_RECEPT) readBook=true;
             prikazRecepta.style.display = "none";
             gameMode = GameMode.NORMAL;
             //if(playerMesh){playerMesh.visible=true;} //playerja naj SE vidi, if je samo zato ker je lahko playerMesh==NULL
@@ -1375,7 +1445,9 @@ function update(timestamp: number) {
                     //ker imamo ix stolpca in vrstice tocno vemo katera sestavina je izbrana
                     const ime = omara[vrstica][stolpec];
                     //dodale sem se da iste sestavine ne more vec pobrati ce je ze v loncu!!
-                    if (meti.active(ime)) {
+                    if (tutorial() && !recepti[0].sestavine.includes(ime)) {
+                        prikaziSporocilo("Te sestavine za juho ne potrebuješ.");
+                    } else if (meti.active(ime)) {
                         prikaziSporocilo("Predmet je že zunaj omare. Ko se ustavi, ga poberi z R.");
                     } else if (!sestavine.includes(ime) && !sestavineVLoncu.includes(ime)) {
                         sestavine.push(ime); //nocemo da se sestavine podvajajo
@@ -1405,7 +1477,7 @@ function update(timestamp: number) {
     }
 
     //ce player pritisne "space" naj se pokaze velik inventar
-    if(input.justPressed("KeyE")){
+    if(input.justPressed("KeyE") && (gameMode===GameMode.NORMAL || gameMode===GameMode.INTERACTION_LONEC) && ogenjPrizganOb===null){
         if(celotenInventar.style.display === "none"){
             posodobiVelikInventar(); //izpis vseh pobranih sestavin
             inventar.remove(); //pobrisemo mini inventar zacasno, dokler se ne vrnemo nazaj
@@ -1417,7 +1489,7 @@ function update(timestamp: number) {
     }
 
     // ce igralec pritisne X, izpraznimo inventar
-    if(input.justPressed("KeyX")){
+    if(input.justPressed("KeyX") && gameMode===GameMode.NORMAL){
         sestavine.length=0;
         stevecSestavin=0;
         posodobiVelikInventar();
@@ -1435,7 +1507,9 @@ function update(timestamp: number) {
     ploscaLonca.style.display =
         gameMode === GameMode.INTERACTION_LONEC ? "grid" : "none";
 
-    gumbPrizgi.disabled = ogenjPrizganOb !== null;
+    gumbPrizgi.disabled = ogenjPrizganOb !== null || (tutorial() && needed().length>0);
+    if(playerTransform) guidePlayer(playerTransform.location, timestamp);
+    computeTransforms(scene);
     gumbUgasni.disabled = ogenjPrizganOb === null;
 
     const pomozniCasMs = ustavljeniPomozniCasMs +
@@ -1458,7 +1532,7 @@ function update(timestamp: number) {
 
     //pobrisi
     input.endFrame();
-    requestAnimationFrame(update);
+    frame = requestAnimationFrame(update);
 
     /*
     animateScene(scene, dt);
@@ -1475,8 +1549,97 @@ function update(timestamp: number) {
     updateBuffers(renderState, scene);
     render(renderState, scene);
 
-    requestAnimationFrame(update);
+    frame = requestAnimationFrame(update);
     */
 }
 
-requestAnimationFrame(update);
+// Meni za premor. Dialog prepreči klike na igro v ozadju.
+const pauseDialog = document.querySelector<HTMLDialogElement>("#pause")!;
+const pauseActions = document.getElementById("pause-actions")!;
+const pauseHelp = document.getElementById("pause-help")!;
+const resumeButton = document.getElementById("resume")!;
+const helpButton = document.getElementById("instructions")!;
+const backButton = document.getElementById("back-menu")!;
+let pausedAt: number | null = null;
+
+function switchHelp(open: boolean) {
+    pauseActions.hidden = open;
+    pauseHelp.hidden = !open;
+    pauseDialog.classList.toggle("show-help", open);
+    pauseDialog.setAttribute("aria-labelledby", open ? "help-title" : "pause-title");
+    if (open) {
+        pauseHelp.querySelector<HTMLElement>(".help-scroll")!.scrollTop = 0;
+        backButton.focus();
+    } else if (pauseDialog.open) {
+        helpButton.focus();
+    }
+}
+
+function pauseGame() {
+    if (!menuRoot.hidden || pausedAt !== null) return;
+    pausedAt = performance.now();
+    cancelAnimationFrame(frame);
+    input.endFrame();
+    switchHelp(false);
+    document.getElementById("pause-label")!.textContent =
+        konecIgre ? "REZULTAT" : "IGRA JE ZAČASNO USTAVLJENA";
+    document.getElementById("leave-note")!.hidden = konecIgre;
+    resumeButton.textContent = konecIgre ? "Nazaj k rezultatu" : "Nadaljuj igro";
+    pauseDialog.showModal();
+    resumeButton.focus();
+}
+
+function resumeGame() {
+    if (pausedAt === null) return;
+    const now = performance.now();
+    const duration = now - pausedAt;
+    // Premaknemo samo začetke aktivnih meritev. Ustavljeni timer ohrani vrednost.
+    if (zacetekMerjenja !== null) zacetekMerjenja += duration;
+    if (ogenjPrizganOb !== null) ogenjPrizganOb += duration;
+    if (pomozniTimerZacetOb !== null) pomozniTimerZacetOb += duration;
+    pausedAt = null;
+    pauseDialog.close();
+    input.endFrame();
+    lastTime = now;
+    if (!konecIgre) frame = requestAnimationFrame(update);
+}
+
+function escapeMenu() {
+    if (!pauseDialog.open) pauseGame();
+    else if (!pauseHelp.hidden) switchHelp(false);
+    else resumeGame();
+}
+
+homeButton.onclick = pauseGame;
+resumeButton.onclick = resumeGame;
+helpButton.onclick = () => switchHelp(true);
+backButton.onclick = () => switchHelp(false);
+document.getElementById("to-levels")!.onclick = () => {
+    pausedAt = null;
+    pauseDialog.close();
+    input.endFrame();
+    showMenu();
+};
+pauseDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    escapeMenu();
+});
+window.addEventListener("keydown", event => {
+    if (event.code === "Escape" && menuRoot.hidden) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) escapeMenu();
+    } else if (pauseDialog.open || !menuRoot.hidden) {
+        // Tipke ostanejo na voljo gumbom menija, ne dosežejo igralnega vnosa.
+        event.stopImmediatePropagation();
+    }
+}, true);
+window.addEventListener("pointermove", event => {
+    if (pauseDialog.open || !menuRoot.hidden) event.stopImmediatePropagation();
+}, true);
+
+prikazCasa.id="clock";
+prikazRezultata.id="score";
+prikazRecepta.id="book";
+ploscaLonca.id="pot";
+showMenu();

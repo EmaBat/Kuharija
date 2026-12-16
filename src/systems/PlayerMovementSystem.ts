@@ -5,17 +5,25 @@ import { Transform } from "../components/Transform.ts";
 import { PlayerController } from "../components/PlayerController.ts";
 import {
     collectObstacles,
-    isBlocked,
+    resolvePenetration,
+    supportHeight,
 } from "./CollisionSystem.ts";
 //za spremninjanje smeri hoje glede na pogled kamere
 import type { Entity } from "../Entity.ts";
 
+
+export function newJumpState() {
+    return {velocity:0, used:0, grounded:true};
+}
 
 export function movePlayer(
     scene: Scene,
     input: Input,
     dt: number,
     cameraEntity: Entity,
+    jump: ReturnType<typeof newJumpState>,
+    floor: number,
+    controls = true,
 )   {
 
     const cameraTransform = cameraEntity.getComponent(Transform);
@@ -33,7 +41,7 @@ export function movePlayer(
         cameraTransform.location,
     );
 
-    // Hodimo samo po tleh.
+    // Naklon kamere ne vpliva na vodoravno smer.
     forward[1] = 0;
 
     if (vec3.squaredLength(forward) < 0.000001) {
@@ -82,96 +90,63 @@ export function movePlayer(
         vec3.scaleAndAdd(direction, direction, right, x);
         vec3.scaleAndAdd(direction, direction, forward, -z);
 
-        if (vec3.squaredLength(direction) === 0) {
-            continue;
+        let moving = controls && vec3.squaredLength(direction)>0;
+        if (moving) {
+            vec3.normalize(direction, direction);
+            const yaw = Math.atan2(-direction[0], -direction[2]);
+            const target = quat.setAxisAngle(quat.create(), [0,1,0], yaw);
+            const angle = quat.getAngle(transform.rotation, target);
+            const maxTurn = 4*Math.PI*dt;
+            if (angle > maxTurn) {
+                transform.rotation = quat.slerp(quat.create(), transform.rotation, target, maxTurn/angle);
+                moving = false; // Tudi med obračanjem moramo obdelati gravitacijo.
+            } else transform.rotation = target;
         }
 
-        vec3.normalize(direction, direction);
-
-        if (vec3.squaredLength(direction) === 0) {
-            continue;
-        }
-
-        vec3.normalize(direction, direction);
-
-         //=========da se čarovnica obrne skupaj s kamero, ko se premika=========
-        const yaw = Math.atan2(-direction[0], -direction[2]);
-        const targetRotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
-
-        const angle = quat.getAngle(transform.rotation, targetRotation);
-        const maxTurn = 4 * Math.PI * dt; // največ 720° na sekundo
-
-        if (angle > maxTurn) {
-            transform.rotation = quat.slerp(
-                quat.create(),
-                transform.rotation,
-                targetRotation,
-                maxTurn / angle,
-            );
-            continue; // to sličico se samo obrne
-        }
-
-        transform.rotation = targetRotation;
-
-        // Poiščemo vse ovire s komponento Collider.
-        const obstacles = collectObstacles(scene, entity);
-        const nextPosition = vec3.clone(transform.location);
-
-        const sprinting =
-            controller.sprintEnabled &&
+        const boxes = collectObstacles(scene,entity);
+        const p = vec3.clone(transform.location);
+        const parts = controller.bodyColliders;
+        const sprinting = controller.sprintEnabled &&
             (input.isDown("ControlLeft") || input.isDown("ControlRight"));
-            console.log("sprinting: ", sprinting);
-
-        const speed = sprinting ? controller.speed * 1.6 : controller.speed;
-        const distance = speed * dt;
-
-        // Premik razdelimo na manjše korake.
-        const maxStep = Math.min(
-            0.1,
-            controller.halfWidth,
-            controller.halfDepth,
-        );
-
-        if (maxStep <= 0) {
-            throw new Error("Velikost igralke mora biti pozitivna.");
+        const speed = moving ? controller.speed * (sprinting ? 1.6 : 1) : 0;
+        const gravity = 15;
+        const jumpSpeed = 5.0;
+        const eps = 0.00001;
+        const support = () => supportHeight(p,parts[0].radius,boxes,floor);
+        jump.grounded = jump.velocity <= 0 && p[1] <= support()+eps;
+        if (jump.grounded) jump.used = 0;
+        const canDouble = controller.doubleJumpEnabled && jump.used === 1;
+        if (controls && input.justPressed("Space") && (jump.grounded || canDouble)) {
+            jump.velocity = jumpSpeed;
+            jump.used++;
+            jump.grounded = false;
         }
 
-        const steps = Math.max(
-            1,
-            Math.ceil(Math.abs(distance) / maxStep),
-        );
+        // Majhni koraki združujejo padanje in premikanje tudi pri šprintu.
+        const steps = Math.max(1,Math.ceil(dt*120));
+        const h = dt/steps;
+        for (let i=0; i<steps; i++) {
+            const surface = support();
+            const nextY = p[1] + jump.velocity*h - 0.5*gravity*h*h;
+            jump.velocity -= gravity*h;
+            if (jump.velocity <= 0 && nextY <= surface) {
+                p[1] = surface;
+                jump.velocity = 0;
+                jump.used = 0;
+            } else p[1] = nextY;
 
-        const stepX = direction[0] * distance / steps;
-        const stepZ = direction[2] * distance / steps;
-
-        for (let i = 0; i < steps; i++) {
-            // Premik po X dovolimo samo, če ni trka.
-            const candidateX = nextPosition[0] + stepX;
-
-            if (!isBlocked(
-                candidateX,
-                nextPosition[2],
-                controller.halfWidth,
-                controller.halfDepth,
-                obstacles,
-            )) {
-                nextPosition[0] = candidateX;
+            // Tudi brez smernih tipk se lahko ob padanju obleka dotakne omare.
+            resolvePenetration(p,parts,boxes);
+            if (speed > 0) {
+                p[0] += direction[0]*speed*h;
+                p[2] += direction[2]*speed*h;
+                resolvePenetration(p,parts,boxes);
             }
 
-            // Ločeno preverimo še premik po Z.
-            const candidateZ = nextPosition[2] + stepZ;
-
-            if (!isBlocked(
-                nextPosition[0],
-                candidateZ,
-                controller.halfWidth,
-                controller.halfDepth,
-                obstacles,
-            )) {
-                nextPosition[2] = candidateZ;
-            }
+            jump.grounded = jump.velocity === 0 && p[1] <= support()+eps;
+            // Ko stopimo z roba, ostane samo dodatni skok v zraku.
+            if (!jump.grounded && jump.used === 0) jump.used = 1;
         }
-
-        transform.location = nextPosition;
+        transform.location = p;
     }
 }

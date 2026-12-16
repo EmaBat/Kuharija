@@ -1,0 +1,204 @@
+{
+  "recepti": {
+    "juha": {
+      "ime": "Čarovniška juha",
+      "sestavine": [
+        "kocka2",
+        "piramida1",
+        "krogla1"
+      ],
+      "casKuhanjaSekunde": 3
+    },
+    "tri": {
+      "ime": "Tri piramide",
+      "sestavine": [
+        "piramida1",
+        "piramida2",
+        "piramida3"
+      ],
+      "casKuhanjaSekunde": 5
+    },
+    "enoloncnica": {
+      "ime": "Čarovniška enolončnica",
+      "sestavine": [
+        "krogla1",
+        "krogla2",
+        "piramida1",
+        "kocka1",
+        "kocka2",
+        "krogla3",
+        "krogla4",
+        "piramida2",
+        "piramida3"
+      ],
+      "casKuhanjaSekunde": 9
+    },
+    "rosa": {
+      "ime": "Jutranja rosa",
+      "sestavine": [
+        "krogla1",
+        "krogla2"
+      ],
+      "casKuhanjaSekunde": 4
+    },
+    "led": {
+      "ime": "Ledeni kocki",
+      "sestavine": [
+        "kocka1",
+        "kocka2"
+      ],
+      "casKuhanjaSekunde": 3
+    },
+    "luna": {
+      "ime": "Lunina krema",
+      "sestavine": [
+        "krogla2",
+        "piramida3",
+        "krogla4"
+      ],
+      "casKuhanjaSekunde": 6
+    },
+    "med": {
+      "ime": "Zlati med",
+      "sestavine": [
+        "piramida2",
+        "kocka1",
+        "krogla3",
+        "krogla1"
+      ],
+      "casKuhanjaSekunde": 5
+    },
+    "gozd": {
+      "ime": "Gozdni zvarek",
+      "sestavine": [
+        "krogla4",
+        "kocka2",
+        "piramida2",
+        "piramida1",
+        "krogla3"
+      ],
+      "casKuhanjaSekunde": 7
+    },
+    "zvezde": {
+      "ime": "Zvezdni prah",
+      "sestavine": [
+        "piramida3",
+        "kocka1",
+        "krogla4",
+        "krogla2",
+        "piramida1",
+        "kocka2"
+      ],
+      "casKuhanjaSekunde": 8
+    },
+    "mrak": {
+      "ime": "Somrak",
+      "sestavine": [
+        "kocka2",
+        "krogla3",
+        "piramida1",
+        "krogla1",
+        "kocka1",
+        "piramida2",
+        "krogla4"
+      ],
+      "casKuhanjaSekunde": 6
+    }
+  },
+  "stopnje": [
+    {
+      "id": "tutorial",
+      "ime": "TUTORIAL",
+      "recepti": [
+        "juha"
+      ]
+    },
+    {
+      "id": "level-1",
+      "ime": "Jutranja rosa",
+      "recepti": [
+        "rosa"
+      ]
+    },
+    {
+      "id": "level-2",
+      "ime": "Ledeni kocki",
+      "recepti": [
+        "led"
+      ]
+    },
+    {
+      "id": "level-3",
+      "ime": "Tri piramide",
+      "recepti": [
+        "tri"
+      ]
+    },
+    {
+      "id": "level-4",
+      "ime": "Lunina krema",
+      "recepti": [
+        "luna"
+      ]
+    },
+    {
+      "id": "level-5",
+      "ime": "Zlati med",
+      "recepti": [
+        "med"
+      ]
+    },
+    {
+      "id": "level-6",
+      "ime": "Gozdni zvarek",
+      "recepti": [
+        "gozd"
+      ]
+    },
+    {
+      "id": "level-7",
+      "ime": "Zvezdni prah",
+      "recepti": [
+        "zvezde"
+      ]
+    },
+    {
+      "id": "level-8",
+      "ime": "Somrak",
+      "recepti": [
+        "mrak"
+      ]
+    },
+    {
+      "id": "level-9",
+      "ime": "Čarovniška enolončnica",
+      "recepti": [
+        "enoloncnica"
+      ]
+    },
+    {
+      "id": "level-10",
+      "ime": "Čarovniška pojedina",
+      "recepti": [
+        "zvezde",
+        "mrak",
+        "enoloncnica"
+      ]
+    },
+        {
+      "id": "level-11",
+      "ime": "Čarovniško presenečenje",
+      "recepti": [
+        "zvezde",
+        "mrak",
+        "enoloncnica",
+        "rosa",
+        "led",
+        "tri",
+        "luna",
+        "med",
+        "gozd"
+      ]
+    }
+  ]
+}

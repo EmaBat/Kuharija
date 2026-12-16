@@ -63,7 +63,7 @@ git push    -Pošlje shranjene commite na GitHub.
  **TODO GLEDE NA KRITERIJ:**
 
 *BASIC STUFF*
- +2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije) -EMA
+
 
  +1 Ključi in vrata	Določen ključ odpre določena vrata (maybe določen ključ odpre neko omaro - da dobiš več sestavin); vrata se premaknejo ali zavrtijo in sprostijo prehod
 
@@ -92,7 +92,7 @@ git push    -Pošlje shranjene commite na GitHub.
 
  Zvok - LEA
 
- +1 Več stopenj	Stopnje opisane v podatkovnih datotekah (npr. JSON), s shranjevanjem napredka
+
 
  *GRAFIKA:*
  +2 Sistem delcev (ogenj, dim, iskre, eksplozije), posodabljanje v računskem senčilniku 
@@ -138,6 +138,9 @@ Upodabljanje na več platnih	2
   +1 Težnost in skakanje: padanje, pristanek na tleh, skok le s tal	
    +1 Posebne sposobnosti gibanja	Vsaj dve od: dvojni skok, šprint, pomik (dash), plezanje, plavanje (to smo rekle da lahko damo kot skills ki jih lahko unlockaš - šprint, letenje, dash,...)
     +1 Več vrst luči (usmerjena, točkovne, reflektor), vsaj 4 hkrati
++2 : Streljanje ali metanje (metanje sestavin v kotel maybe)	Izstrelki z lastno trajektorijo (lahko s težnostjo), trki s svetom in tarčami; zadetek vpliva na tarčo (poškoduje, uniči, odbije) -EMA
+
+ +1 Več stopenj	Stopnje opisane v podatkovnih datotekah (npr. JSON), s shranjevanjem napredka
 
 
 

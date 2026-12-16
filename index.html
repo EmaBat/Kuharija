@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Game</title>
+    <title>Kuharija</title><link rel="stylesheet" href="./stopnje.css">
     <style>
       body {
         width: 100vw;
@@ -96,6 +96,58 @@
     </style>
   </head>
   <body>
+    <main id="levels">Pripravljam kuhinjo …</main>
+    <aside id="guide" hidden><strong></strong><div></div></aside>
+    <button class="igralni-gumb" id="home" aria-haspopup="dialog" hidden>Meni</button>
+    <dialog id="pause" aria-labelledby="pause-title">
+      <section id="pause-actions">
+        <!-- <div class="eyebrow" id="pause-label"></div> -->
+        <h2 id="pause-title">Meni</h2>
+        <button id="resume" autofocus>Nadaljuj igro</button>
+        <button id="instructions">Pomoč</button>
+        <button id="to-levels">Začetni zaslon</button>
+        <!-- <p id="leave-note">Ob vrnitvi na začetni zaslon se trenutni poskus konča. Odklenjene stopnje in najboljši rezultati ostanejo shranjeni.</p> -->
+      </section>
+      <section id="pause-help" hidden>
+        <header><h2 id="help-title">Pomoč</h2><button id="back-menu">← Nazaj v meni</button></header>
+        <div class="help-scroll" tabindex="0" aria-label="Upravljanje igre">
+          <h3>Gibanje in pogled</h3>
+          <dl>
+            <dt>W A S D ali puščice</dt><dd>Premikaj čarovnico.</dd>
+            <dt>Ctrl + premik</dt><dd>Drži levi ali desni Ctrl za šprint.</dd>
+            <dt>Preslednica</dt><dd>Skoči. V zraku pritisni še enkrat za dvojni skok.</dd>
+            <dt>Desni gumb miške</dt><dd>Drži in vleci, da obrneš kamero.</dd>
+            <dt>Esc ali Meni</dt><dd>Začasno ustavi igro in merjenje časa. V pomoči te Esc vrne v meni, v meniju pa v igro.</dd>
+          </dl>
+          <h3>Predmeti in inventar</h3>
+          <dl>
+            <dt>Enter</dt><dd>Ob knjigi, omari ali loncu odpri ali zapri pogled. Stoj na tleh in prej zapri veliki inventar. Ko ogenj gori, ga moraš pred izhodom ugasniti.</dd>
+            <dt>Nazaj / Naprej</dt><dd>Listaj po knjigi, kadar je na voljo več receptov.</dd>
+            <dt>Levi klik v omari</dt><dd>Vzemi sestavino.</dd>
+            <dt>E</dt><dd>Odpri ali zapri veliki inventar med hojo ali pri loncu pred kuhanjem.</dd>
+            <dt>1–9 ali levi klik</dt><dd>Izberi polje inventarja. V pogledu lonca klik sestavino tudi doda.</dd>
+            <dt>Q</dt><dd>Zapri inventar in vrzi izbrano sestavino v smeri čarovnice. Za zadetek v lonec poskusi z razdalje približno štirih enot.</dd>
+            <dt>R</dt><dd>Ko se predmet ustavi, stopi do njega in ga poberi. Razbito kocko nadomesti v omari.</dd>
+            <dt>X</dt><dd>V običajnem pogledu izprazni inventar. Sestavine v loncu ostanejo.</dd>
+          </dl>
+          <h3>Kuhanje</h3>
+          <dl>
+            <dt>Levi klik pri loncu</dt><dd>Klikni sestavine v inventarju po vrstnem redu iz recepta.</dd>
+            <dt>Prižgi ogenj</dt><dd>Začni kuhati. Od tega trenutka se meri čas kuhanja.</dd>
+            <dt>Ugasni ogenj</dt><dd>Končaj kuhanje in poglej rezultat.</dd>
+            <dt>Zaženi / Ustavi / Nadaljuj timer</dt><dd>Upravljaj pomožno štoparico. Ogenj prižgeš in ugasneš sama.</dd>
+            <dt>Ponastavi</dt><dd>Postavi štoparico na nič. Če že teče, začne takoj znova meriti.</dd>
+          </dl>
+          <h3>Stopnje</h3>
+          <dl>
+            <dt>Začetni zaslon</dt><dd>Zapusti poskus in izberi odklenjeno stopnjo.</dd>
+            <dt>Ponovi igro!</dt><dd>Po rezultatu začni isto stopnjo od začetka.</dd>
+            <dt>Naslednja stopnja</dt><dd>Po rezultatu začni naslednjo stopnjo, če obstaja.</dd>
+          </dl>
+        </div>
+      </section>
+    </dialog>
+
     <canvas id="canvas"></canvas>
     <script type="importmap">
       {

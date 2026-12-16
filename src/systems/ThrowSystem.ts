@@ -195,6 +195,7 @@ export function createThrows(scene: Scene, player: Entity, pot: Entity, names: s
     }
 
     return { launch, update,
+        position: (name:string)=>items.get(name)?.transform.location,
         active: (name:string)=>items.get(name)?.state !== "hidden",
         reset() {
             items.forEach(hide);
