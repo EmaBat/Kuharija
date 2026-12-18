@@ -61,3 +61,30 @@
 .help-scroll dt{font-weight:650;padding-right:10px}
 .help-scroll dd{color:#ede6f5}
 @media(max-width:500px){.help-scroll dl{display:block}.help-scroll dt{border:0;padding-bottom:0}.help-scroll dd{padding-top:2px}}
+
+/* Zdravje čarovnice */
+#health {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: clamp(174px, 17vw, 244px);
+    box-sizing: border-box;
+    background: #221934f5;
+    color: #fff3d4;
+    border: 1px solid #e8bb73;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px #160e2966;
+    padding: 10px 14px 13px;
+    pointer-events: none;
+    font: 600 15px system-ui, sans-serif;
+    z-index: 4;
+}
+.health-label { display:flex; align-items:center; gap:7px; margin-bottom:7px }
+.health-label span { color:#ff8092; font-size:22px; line-height:1 }
+#hp-text { margin-left:auto; font-variant-numeric:tabular-nums }
+#hp-track { height:13px; overflow:hidden; background:#0f0b1c; border-radius:10px; outline:1px solid #fff3d436 }
+#hp-fill { height:100%; width:100%; background:linear-gradient(#8df3b6,#32bf80); transition:width .18s ease-out }
+#health[data-status="medium"] #hp-fill {background:linear-gradient(#ffe197,#eb9b35)}
+#health[data-status="low"] #hp-fill {background:linear-gradient(#ff8797,#e43752)}
+@media(max-width:860px){#health {right:12px;bottom:112px}}
+@media(prefers-reduced-motion:reduce){#hp-fill{transition:none}}

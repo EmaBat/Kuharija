@@ -1,3 +1,5 @@
+import { Health, contactDamage, zones } from "./systems/HealthSystem.ts";
+import { collectObstacles } from "./systems/CollisionSystem.ts";
 import {loadLevels, type Recept} from "./systems/Levels.ts";
 import {createTrail} from "./systems/Trail.ts";
 import { RenderState } from "./RenderState.ts";
@@ -508,7 +510,25 @@ function preveriKonecIgre() {
     }
 }
 */
+const health = new Health();
+const healthPanel = document.getElementById("health")!;
+const healthTrack = document.getElementById("hp-track")!;
+const healthFill = document.getElementById("hp-fill")!;
+const healthText = document.getElementById("hp-text")!;
+
+function drawHealth() {
+    const hp = health.value;
+    healthText.textContent = hp + " %";
+    healthTrack.setAttribute("aria-valuenow", String(hp));
+    healthFill.style.width = hp + "%";
+    healthPanel.dataset.status = hp <= 25 ? "low" : hp <= 50 ? "medium" : "high";
+}
+
 function restartIgre(){
+    zones.clear();
+    health.reset();
+    healthPanel.hidden = false;
+    drawHealth();
     cancelAnimationFrame(frame);
     meti.reset();
     oznaci(0);
@@ -708,6 +728,23 @@ onward.className="igralni-gumb";
 onward.textContent="Naslednja stopnja →";
 prikazRezultata.insertBefore(outcome,gumbRestart);
 prikazRezultata.append(onward);
+
+function endWithoutHealth() {
+    konecIgre = true;
+    guide.hidden = true;
+    ogenjPrizganOb = pomozniTimerZacetOb = null;
+    ploscaLonca.style.display = "none";
+    prikazRecepta.style.display = "none";
+    celotenInventar.style.display = "none";
+    sporocilo.style.display = "none";
+    naslovJedi.textContent = "Umrl si!";
+    prikazZvezdic.textContent = "";
+    podrobnostiJedi.textContent = "Poskusi znova.";
+    outcome.textContent = "";
+    onward.hidden = true;
+    gumbRestart.style.display = "block";
+    prikazRezultata.style.display = "block";
+}
 
 function pokaziRezultatJedi(casKuhanjaSekunde: number) {
     const ocena = oceniJed(
@@ -921,6 +958,7 @@ function label(id:string) {
     return id + " (" + (Math.floor(index/3)+1) + ". vrsta, " + (index%3+1) + ". stolpec)";
 }
 function showMenu() {
+    healthPanel.hidden = true;
     cancelAnimationFrame(frame);
     konecIgre=true;
     guide.hidden=homeButton.hidden=true;
@@ -1156,7 +1194,8 @@ function update(timestamp: number) {
     if(!scene || pausedAt !== null || konecIgre || !menuRoot.hidden){return;}
 
 //dodano za premikanje (omejiš velik preskok po daljši prekinitvi izrisovanja)
-    const dt = Math.max(0, Math.min((timestamp - lastTime) / 1000, 0.05));
+    const elapsedSeconds = Math.max(0, (timestamp-lastTime)/1000);
+    const dt = Math.min(elapsedSeconds, 0.05);
     lastTime = timestamp;
 
     animateScene(scene, dt);
@@ -1511,7 +1550,19 @@ function update(timestamp: number) {
         gameMode === GameMode.INTERACTION_LONEC ? "grid" : "none";
 
     gumbPrizgi.disabled = ogenjPrizganOb !== null || (tutorial() && needed().length>0);
-    if(playerTransform) guidePlayer(playerTransform.location, timestamp);
+    if (playerTransform && player) {
+        const amount = contactDamage(playerTransform.location, playerController.bodyColliders[0].radius,
+            jump.grounded, jump.grounded ? collectObstacles(scene, player) : []);
+        if (health.update(elapsedSeconds, amount)) {
+            drawHealth();
+            if (health.value === 0) {
+                endWithoutHealth();
+                input.endFrame();
+                return;
+            }
+        }
+        guidePlayer(playerTransform.location, timestamp);
+    }
     computeTransforms(scene);
     gumbUgasni.disabled = ogenjPrizganOb === null;
 

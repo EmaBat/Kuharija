@@ -99,14 +99,21 @@
     <main id="levels">Pripravljam kuhinjo …</main>
     <aside id="guide" hidden><strong></strong><div></div></aside>
     <button class="igralni-gumb" id="home" aria-haspopup="dialog" hidden>Meni</button>
+    <aside id="health" hidden>
+      <div class="health-label"><span aria-hidden="true">♥</span> Življenje <strong id="hp-text">100 %</strong></div>
+      <div id="hp-track" role="progressbar" aria-label="Zdravje čarovnice"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="hp-fill"></div>
+      </div>
+    </aside>
     <dialog id="pause" aria-labelledby="pause-title">
       <section id="pause-actions">
-        <!-- <div class="eyebrow" id="pause-label"></div> -->
+        <div class="eyebrow" id="pause-label"></div>
         <h2 id="pause-title">Meni</h2>
         <button id="resume" autofocus>Nadaljuj igro</button>
         <button id="instructions">Pomoč</button>
         <button id="to-levels">Začetni zaslon</button>
-        <!-- <p id="leave-note">Ob vrnitvi na začetni zaslon se trenutni poskus konča. Odklenjene stopnje in najboljši rezultati ostanejo shranjeni.</p> -->
+        <p id="leave-note">Ob vrnitvi na začetni zaslon se trenutni poskus konča. Odklenjene stopnje in najboljši rezultati ostanejo shranjeni.</p>
       </section>
       <section id="pause-help" hidden>
         <header><h2 id="help-title">Pomoč</h2><button id="back-menu">← Nazaj v meni</button></header>
@@ -127,6 +134,8 @@
             <dt>E</dt><dd>Odpri ali zapri veliki inventar med hojo ali pri loncu pred kuhanjem.</dd>
             <dt>1–9 ali levi klik</dt><dd>Izberi polje inventarja. V pogledu lonca klik sestavino tudi doda.</dd>
             <dt>Q</dt><dd>Zapri inventar in vrzi izbrano sestavino v smeri čarovnice. Za zadetek v lonec poskusi z razdalje približno štirih enot.</dd>
+            <dt>Zdravje</dt><dd>Na piramidi izgubljaš zdravje. Sestopi ali skoči z nje. Pri 0 % ponovi stopnjo.</dd>
+            <dt>Dotik krogle</dt><dd>Stopi proti krogli, da jo brcneš. S šprintom jo brcneš dlje. Piramido obidi, preskoči ali poberi.</dd>
             <dt>R</dt><dd>Ko se predmet ustavi, stopi do njega in ga poberi. Razbito kocko nadomesti v omari.</dd>
             <dt>X</dt><dd>V običajnem pogledu izprazni inventar. Sestavine v loncu ostanejo.</dd>
           </dl>

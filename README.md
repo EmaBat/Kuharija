@@ -67,13 +67,11 @@ git push    -Pošlje shranjene commite na GitHub.
 
  +1 Ključi in vrata	Določen ključ odpre določena vrata (maybe določen ključ odpre neko omaro - da dobiš več sestavin); vrata se premaknejo ali zavrtijo in sprostijo prehod
 
- +1 Potiskanje predmetov	Škatle upoštevajo trke s svetom; z njimi igralec doseže višje mesto (nbaprimer polico ki je visoko na steni) ali obremeni pritisno ploščo
-
  +1 Pogovor z osebkom	Dialog z izbirami ali naloga, ki vpliva na potek igre (npr. odklene novo območje) - npc's ki pridejo naročar hrano. lahko če izpolniš njihov quest ti dajo dodaten recepta
 
- +1 Pobiranje predmetov	Predmeti ob dotiku izginejo in spremenijo stanje (za nas naprimer ko vzamemo jajce iz stojala izgine tisto jajce pač - oziroma kirakoli hrana pač bo) (točke, življenja, inventar), ki je prikazano igralcu
 
- +1 Pasti in nevarnosti	Bodice, lava ali padajoče ploščadi igralcu vzamejo življenje ali ga vrnejo na kontrolno točko (Lahko naredimo da te oggenj poškoduje če greš po njem)
+
+
 
 
  +3 Umetna inteligenca nasprotnikov	Končni avtomat in iskanje poti (A* po mreži ali navigacijski mreži)	lahko naredimo pathfinding za npc's ki naročajo hrano - VIDA
@@ -142,6 +140,16 @@ Upodabljanje na več platnih	2
 
  +1 Več stopenj	Stopnje opisane v podatkovnih datotekah (npr. JSON), s shranjevanjem napredka
 
+  +1 Potiskanje predmetov	Škatle upoštevajo trke s svetom; z njimi igralec doseže višje mesto (nbaprimer polico ki je visoko na steni) ali obremeni pritisno ploščo (**upam da pod to šteje to da lahko sestavine ki so na tleh brcamo, ali pa na piramidi stojimo**)
+
+ +1 Pobiranje predmetov	Predmeti ob dotiku izginejo in spremenijo stanje (za nas naprimer ko vzamemo jajce iz stojala izgine tisto jajce pač - oziroma kirakoli hrana pač bo) (točke, življenja, inventar), ki je prikazano igralcu (**upam da pod to šteje to da ko vržemo predmete na tla jih lahko potem spet poberemo**)
+
+  +1 Pasti in nevarnosti	Bodice, lava ali padajoče ploščadi igralcu vzamejo življenje ali ga vrnejo na kontrolno točko (Lahko naredimo da te oggenj poškoduje če greš po njem)
+
+
+
+
+  
 
 
  **VPRAŠLJIVO ČE BI SE DALO ZA NAŠO IGRCO:**

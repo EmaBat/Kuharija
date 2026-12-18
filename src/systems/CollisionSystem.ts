@@ -9,6 +9,7 @@ import { Collider } from "../components/Collider.ts";
 import { Transform } from "../components/Transform.ts";
 
 export type ObstacleBounds = {
+    name: string;
     minX: number;
     maxX: number;
     minY: number;
@@ -66,7 +67,7 @@ export function collectObstacles(
             }
         }
 
-        obstacles.push({ minX, maxX, minY, maxY, minZ, maxZ });
+        obstacles.push({ name: entity.name ?? "", minX, maxX, minY, maxY, minZ, maxZ });
     }
 
     return obstacles;
